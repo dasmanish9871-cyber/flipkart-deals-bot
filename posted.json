@@ -148,5 +148,35 @@
     "channel": "realearnkaro",
     "time": "2026-12-15T19:50:13.550548+05:30",
     "discount": 80
+  },
+  "phone_loot_deals_7723": {
+    "channel": "phone_loot_deals",
+    "time": "2026-12-15T19:54:20.407159+05:30",
+    "discount": 80
+  },
+  "techworldmarathi_949": {
+    "channel": "techworldmarathi",
+    "time": "2026-12-15T19:54:20.407159+05:30",
+    "discount": 79
+  },
+  "realearnkaro_46422": {
+    "channel": "realearnkaro",
+    "time": "2026-12-15T19:54:20.407159+05:30",
+    "discount": 77
+  },
+  "techworldmarathi_950": {
+    "channel": "techworldmarathi",
+    "time": "2026-12-15T19:54:20.407159+05:30",
+    "discount": 76
+  },
+  "realearnkaro_46417": {
+    "channel": "realearnkaro",
+    "time": "2026-12-15T19:54:20.407159+05:30",
+    "discount": 75
+  },
+  "techworldmarathi_954": {
+    "channel": "techworldmarathi",
+    "time": "2026-12-15T19:54:20.407159+05:30",
+    "discount": 73
   }
 }
