@@ -569,4 +569,29 @@ def main():
             for extra_link in item["links"][1:4]:
                 if len(pil_images) >= 4:
                     break
-                ext_i
+                                ext_info = inspect_product_link(extra_link)
+                if ext_info["page_image"]:
+                    im = fetch_valid_product_image(ext_info["page_image"])
+                    if im:
+                        pil_images.append(im)
+
+        card_path = build_clean_collage(pil_images, primary_info["store"], item["discount"])
+        caption = build_human_caption(item["raw_text"], primary_info["store"], item["discount"])
+
+        seen_ids_this_run.add(pid)
+        verified_deals.append({
+            "product_id": pid,
+            "final_price": current_price,
+            "store": primary_info["store"],
+            "card_path": card_path,
+            "caption": caption,
+        })
+
+    sent_count = asyncio.run(forward_to_converter(verified_deals, posted, now, is_peak_slot, failed_channels))
+    save_posted(posted)
+    print(f"Kaam poora! Kul {sent_count} unique deals bheji gayin.", flush=True)
+
+
+if __name__ == "__main__":
+    main()
+    
