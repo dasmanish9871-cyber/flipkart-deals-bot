@@ -2,8 +2,10 @@ name: Flipkart EarnKaro Auto Bot
 
 on:
   schedule:
-    # Har 30 minute mein chalega
-    - cron: '0,30 * * * *'
+    # IST 5:00 AM se 10:30 PM tak har 30 minute (UTC 23:30 se 17:00)
+    - cron: '30 23 * * *'
+    - cron: '0,30 0-16 * * *'
+    - cron: '0 17 * * *'
   workflow_dispatch:
 
 permissions:
