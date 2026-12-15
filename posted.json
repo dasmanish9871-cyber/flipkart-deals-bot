@@ -88,5 +88,35 @@
     "channel": "bulkdealsfk",
     "time": "2026-12-15T19:40:17.469621+05:30",
     "discount": 87
+  },
+  "realearnkaro_46420": {
+    "channel": "realearnkaro",
+    "time": "2026-12-15T19:44:40.850032+05:30",
+    "discount": 90
+  },
+  "DealsMagnet_276409": {
+    "channel": "DealsMagnet",
+    "time": "2026-12-15T19:44:40.850032+05:30",
+    "discount": 89
+  },
+  "DealsMagnet_276414": {
+    "channel": "DealsMagnet",
+    "time": "2026-12-15T19:44:40.850032+05:30",
+    "discount": 88
+  },
+  "Shopping_deal_offerss_325270": {
+    "channel": "Shopping_deal_offerss",
+    "time": "2026-12-15T19:44:40.850032+05:30",
+    "discount": 87
+  },
+  "realearnkaro_46424": {
+    "channel": "realearnkaro",
+    "time": "2026-12-15T19:44:40.850032+05:30",
+    "discount": 85
+  },
+  "Shopping_deal_offerss_325264": {
+    "channel": "Shopping_deal_offerss",
+    "time": "2026-12-15T19:44:40.850032+05:30",
+    "discount": 85
   }
 }
