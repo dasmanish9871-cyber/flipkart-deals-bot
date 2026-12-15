@@ -178,5 +178,35 @@
     "channel": "techworldmarathi",
     "time": "2026-12-15T19:54:20.407159+05:30",
     "discount": 73
+  },
+  "url_trackingv3.linkredirect.in/visitretailer/2458": {
+    "price": 50,
+    "store": "Flipkart",
+    "time": "2026-12-15T20:03:20.496800+05:30"
+  },
+  "url_www.amazon.in/s": {
+    "price": 0,
+    "store": "Amazon",
+    "time": "2026-12-15T20:03:20.496800+05:30"
+  },
+  "amz_b0dghzwbyb": {
+    "price": 5000,
+    "store": "Amazon",
+    "time": "2026-12-15T20:03:20.496800+05:30"
+  },
+  "url_fkrt.cc/z9Tb5L9": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-15T20:03:20.496800+05:30"
+  },
+  "url_trackingv3.linkredirect.in/visitretailer/2468": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-15T20:03:20.496800+05:30"
+  },
+  "url_trackingv3.linkredirect.in/visitretailer/2054": {
+    "price": 103,
+    "store": "Online",
+    "time": "2026-12-15T20:03:20.496800+05:30"
   }
 }
