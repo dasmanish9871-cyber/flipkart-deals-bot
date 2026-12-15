@@ -569,7 +569,7 @@ def main():
             for extra_link in item["links"][1:4]:
                 if len(pil_images) >= 4:
                     break
-                                ext_info = inspect_product_link(extra_link)
+                ext_info = inspect_product_link(extra_link)
                 if ext_info["page_image"]:
                     im = fetch_valid_product_image(ext_info["page_image"])
                     if im:
