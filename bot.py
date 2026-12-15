@@ -69,6 +69,21 @@ def extract_discount(text):
     return disc
 
 
+def download_image(img_url):
+    if not img_url:
+        return None
+    try:
+        r = requests.get(img_url, headers=HEADERS, timeout=10)
+        if r.status_code == 200 and len(r.content) > 1000:
+            file_path = "temp_deal.jpg"
+            with open(file_path, "wb") as f:
+                f.write(r.content)
+            return file_path
+    except Exception as e:
+        print(f"Image download skip: {e}", flush=True)
+    return None
+
+
 def scrape_channel(channel_username):
     url = f"https://t.me/s/{channel_username}"
     deals = []
@@ -100,7 +115,7 @@ def scrape_channel(channel_username):
             if not links:
                 continue
 
-            # Original post ki photo nikalna (agar ho)
+            # Original post ki photo URL nikalna
             img_url = None
             photo_wrap = msg.find("a", class_="tgme_widget_message_photo_wrap")
             if photo_wrap and photo_wrap.get("style"):
@@ -108,12 +123,11 @@ def scrape_channel(channel_username):
                 if m:
                     img_url = m.group(1)
 
-            # Message ka unique ID
             post_link = msg.find("a", class_="tgme_widget_message_date")
             msg_id = post_link["href"].split("/")[-1] if post_link and post_link.get("href") else raw_text[:30]
             unique_key = f"{channel_username}_{msg_id}"
 
-            # Clean deal text (purane channel promotion lines hata kar)
+            # Clean deal text
             clean_lines = []
             for line in raw_text.splitlines():
                 l_low = line.lower()
@@ -143,9 +157,10 @@ async def forward_to_converter(selected_deals, posted, now):
         bot_entity = await client.get_entity(CONVERTER_BOT)
 
         for d in selected_deals:
+            local_img = download_image(d["image"])
             try:
-                if d["image"]:
-                    await client.send_file(bot_entity, file=d["image"], caption=d["text"])
+                if local_img and os.path.exists(local_img):
+                    await client.send_file(bot_entity, file=local_img, caption=d["text"])
                 else:
                     await client.send_message(bot_entity, d["text"], link_preview=True)
 
@@ -155,10 +170,14 @@ async def forward_to_converter(selected_deals, posted, now):
                     "discount": d["discount"],
                 }
                 sent_count += 1
-                print(f"Sent to @{CONVERTER_BOT}: {d['text'][:45].replace(chr(10), ' ')}...", flush=True)
-                await asyncio.sleep(5)  # Converter bot ko process karne ka samay dein
+                status_tag = "With Photo" if local_img else "Text Only"
+                print(f"Sent ({status_tag}) to @{CONVERTER_BOT}: {d['text'][:40].replace(chr(10), ' ')}...", flush=True)
+                await asyncio.sleep(5)
             except Exception as e:
                 print(f"Send error: {e}", flush=True)
+            finally:
+                if local_img and os.path.exists(local_img):
+                    os.remove(local_img)
 
     return sent_count
 
