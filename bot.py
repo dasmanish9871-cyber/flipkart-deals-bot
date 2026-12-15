@@ -12,7 +12,7 @@ BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "@publiclinkmk").strip()
 EARNKARO_RID = "4529567"
 
-# 7 Verified Active Public Telegram Deal Channels
+# 9 Verified Active Public Telegram Deal Channels
 SOURCE_CHANNELS = [
     "realearnkaro",
     "techtubeofficial",
@@ -21,6 +21,8 @@ SOURCE_CHANNELS = [
     "bulkdealsfk",
     "Shopping_deal_offerss",
     "techworldmarathi",
+    "DealsMagnet",
+    "LootDealsOfficial",
 ]
 
 DB_FILE = "posted.json"
@@ -51,10 +53,13 @@ def save_posted(data):
 
 def clean_flipkart_url(url):
     parsed = urllib.parse.urlparse(url)
-    clean_path = parsed.path
+    path = parsed.path
+    # visitretailer jaise broken redirect paths ko reject karein
+    if "visitretailer" in path.lower() or path in ["", "/"]:
+        return None
     query_params = urllib.parse.parse_qs(parsed.query)
     pid = query_params.get("pid", [""])[0]
-    base = f"https://www.flipkart.com{clean_path}"
+    base = f"https://www.flipkart.com{path}"
     if pid:
         return f"{base}?pid={pid}"
     return base
@@ -65,7 +70,7 @@ def resolve_flipkart_url(short_url):
     if "flipkart.com" in short_url:
         return clean_flipkart_url(short_url)
     try:
-        resp = requests.get(short_url, headers=HEADERS, allow_redirects=True, timeout=8)
+        resp = requests.get(short_url, headers=HEADERS, allow_redirects=True, timeout=10)
         final_url = resp.url
         if "flipkart.com" in final_url:
             return clean_flipkart_url(final_url)
@@ -74,8 +79,29 @@ def resolve_flipkart_url(short_url):
     return None
 
 
+def fetch_flipkart_image(fk_url):
+    """Agar Telegram post mein photo na ho, to Flipkart page se product photo nikalta hai"""
+    try:
+        resp = requests.get(fk_url, headers=HEADERS, timeout=10)
+        if resp.status_code != 200:
+            return None
+        soup = BeautifulSoup(resp.text, "html.parser")
+        og_img = soup.find("meta", property="og:image")
+        if og_img and og_img.get("content"):
+            img = og_img["content"]
+            if img.startswith("http") and "flipkart" not in img.lower().split("/")[-1]:
+                return img
+        for img_tag in soup.find_all("img", src=True):
+            src = img_tag["src"]
+            if "rukminim" in src and ("/image/" in src):
+                return src.replace("http://", "https://")
+    except Exception:
+        pass
+    return None
+
+
 def make_earnkaro_link(flipkart_url):
-    """EarnKaro ke official ekaro redirect format se turant affiliate link banata hai"""
+    """EarnKaro ke official ekaro redirect format se valid affiliate link banata hai"""
     encoded_url = urllib.parse.quote(flipkart_url, safe="")
     return f"https://ekaro.in/enkr2020/?url={encoded_url}&ref={EARNKARO_RID}&platform=web"
 
@@ -117,7 +143,7 @@ def clean_title(text):
     for line in lines:
         if "http://" in line or "https://" in line or "t.me/" in line:
             continue
-        if len(line) < 4:
+        if "master link" in line.lower() or len(line) < 4:
             continue
         clean_lines.append(line)
     title = " | ".join(clean_lines[:2]) if clean_lines else "Flipkart Loot Deal"
@@ -132,7 +158,7 @@ def scrape_channel(channel_username):
         if resp.status_code != 200:
             return deals
         soup = BeautifulSoup(resp.text, "html.parser")
-        messages = soup.find_all("div", class_="tgme_widget_message_wrap")[-10:]
+        messages = soup.find_all("div", class_="tgme_widget_message_wrap")[-12:]
 
         for msg in messages:
             text_div = msg.find("div", class_="tgme_widget_message_text")
@@ -143,7 +169,7 @@ def scrape_channel(channel_username):
             links = []
             for a in text_div.find_all("a", href=True):
                 href = a["href"]
-                if any(k in href.lower() for k in ["flipkart.com", "fkrt", "fktr", "bitli", "amzn", "extp", "wishlink", "earnkaro"]):
+                if any(k in href.lower() for k in ["flipkart.com", "fkrt", "fktr", "bitli", "extp", "wishlink"]):
                     if "amzn" not in href.lower():
                         links.append(href)
 
@@ -187,7 +213,7 @@ def send_telegram_deal(deal, ek_link):
         f"🛍️ <b>{deal['title']}</b>\n\n"
         f"{price_line}"
         f"{disc_line}"
-        f"🛒 <b>Buy Now on Flipkart:</b>\n{ek_link}\n\n"
+        f"🛒 <a href=\"{ek_link}\"><b>Buy Now on Flipkart</b></a>\n\n"
         f"👉 Join @publiclinkmk for fastest loot deals!"
     )
 
@@ -224,7 +250,6 @@ def main():
     event_name = os.environ.get("GITHUB_EVENT_NAME", "")
     print(f"Bot chalu hua (IST): {now.strftime('%Y-%m-%d %H:%M:%S')}", flush=True)
 
-    # Raat 11 PM se subah 5 AM tak band (manual run ko chhodkar)
     if event_name != "workflow_dispatch" and (hour >= 23 or hour < 5):
         print("Night mode (11 PM - 5 AM): Abhi post nahi hoga.", flush=True)
         return
@@ -249,6 +274,9 @@ def main():
         fk_url = resolve_flipkart_url(d["raw_link"])
         if not fk_url or fk_url in posted or fk_url in seen_urls:
             continue
+
+        if not d["image"]:
+            d["image"] = fetch_flipkart_image(fk_url)
 
         seen_urls.add(fk_url)
         d["fk_url"] = fk_url
