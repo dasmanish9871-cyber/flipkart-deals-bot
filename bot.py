@@ -7,7 +7,7 @@ from datetime import datetime, timezone, timedelta
 from urllib.parse import urlparse, parse_qs
 import requests
 from bs4 import BeautifulSoup
-from PIL import Image, ImageDraw, ImageFont, ImageStat
+from PIL import Image, ImageDraw
 from telethon import TelegramClient
 from telethon.sessions import StringSession
 
@@ -96,7 +96,6 @@ def is_brand_logo_image(img_url, pil_img):
     if w < 180 or h < 180:
         return True
 
-    # Agar image ke 88%+ pixels bilkul ek hi plain color (jaise pure white logo banner) hain
     rgb = pil_img.convert("RGB").resize((60, 60))
     pixels = list(rgb.getdata())
     white_or_flat = sum(1 for r, g, b in pixels if (r > 242 and g > 242 and b > 242))
@@ -142,7 +141,6 @@ def inspect_product_link(short_url):
         elif "myntra." in low_u:
             info["store"] = "Myntra"
 
-        # Sirf asli product pages se image uthayein, category/search pages se nahi
         is_product_page = any(x in low_u for x in ["/dp/", "/gp/product/", "/p/itm", "pid=", "/buy"])
         if resp.status_code == 200 and len(resp.text) > 1000 and is_product_page:
             soup = BeautifulSoup(resp.text, "html.parser")
@@ -172,7 +170,6 @@ def build_clean_collage(images_list, store, discount):
 
     out_path = "temp_deal_card.jpg"
 
-    # Agar sirf 1 valid product photo hai to clean border card banayein
     if len(valid_imgs) == 1:
         im = valid_imgs[0]
         im.thumbnail((900, 900))
@@ -181,7 +178,6 @@ def build_clean_collage(images_list, store, discount):
         canvas.save(out_path, "JPEG", quality=90)
         return out_path
 
-    # 2 se 4 products hain to saaf Grid Collage banayein
     cell = 440
     gap = 18
     cols = 2
@@ -192,7 +188,6 @@ def build_clean_collage(images_list, store, discount):
     canvas = Image.new("RGB", (W, H), (245, 247, 250))
     draw = ImageDraw.Draw(canvas)
 
-    # Top clean strip
     draw.rectangle([0, 0, W, 62], fill=(24, 28, 36))
     badge = f"{store.upper()} TOP PICKS" + (f"  |  UPTO {discount}% OFF" if discount >= 50 else "")
     draw.text((24, 22), badge, fill=(255, 255, 255))
@@ -203,7 +198,6 @@ def build_clean_collage(images_list, store, discount):
         x = gap + c * (cell + gap)
         y = 62 + gap + r * (cell + gap)
 
-        # White card frame
         draw.rounded_rectangle([x, y, x + cell, y + cell], radius=16, fill=(255, 255, 255), outline=(225, 228, 232), width=2)
         thumb = im.copy()
         thumb.thumbnail((cell - 28, cell - 28))
@@ -261,14 +255,12 @@ def build_human_caption(raw_text, store, discount):
         curr = cleaned[i]
         nxt = cleaned[i + 1] if i + 1 < len(cleaned) else ""
 
-        # Case 1: Label ek line mein, link agali line mein — dono ko alag clean line rakhein
         if not url_pattern.search(curr) and url_pattern.match(nxt) and len(curr) <= 35:
             label = curr.rstrip(":- ").strip()
             body.append(f"\n▪ {label}\n{nxt}")
             i += 2
             continue
 
-        # Case 2: Ek hi line mein label + URL hai -> Label upar, URL neeche (taaki URL beech se na toote)
         if url_pattern.search(curr):
             parts = url_pattern.split(curr)
             for p in parts:
@@ -358,17 +350,27 @@ def scrape_channel(channel_username):
 
 
 async def forward_to_converter(selected_deals, posted, now):
+    """Ek deal bhejne ke baad jab tak @ekconverter9bot reply na de de, tab tak agla nahi bhejega."""
     sent_count = 0
     async with TelegramClient(StringSession(SESSION_STR), API_ID, API_HASH) as client:
         bot_entity = await client.get_entity(CONVERTER_BOT)
 
-        for d in selected_deals:
+        for idx, d in enumerate(selected_deals, start=1):
             card_path = d["card_path"]
             try:
-                if card_path and os.path.exists(card_path):
-                    await client.send_file(bot_entity, file=card_path, caption=d["caption"][:950])
-                else:
-                    await client.send_message(bot_entity, d["caption"][:950], link_preview=False)
+                async with client.conversation(bot_entity, timeout=25) as conv:
+                    if card_path and os.path.exists(card_path):
+                        await conv.send_file(card_path, caption=d["caption"][:950])
+                    else:
+                        await conv.send_message(d["caption"][:950], link_preview=False)
+
+                    img_status = "With Product Card" if card_path else "Clean Text"
+                    print(f"[{idx}/{len(selected_deals)}] Bheja ({img_status} | {d['store']}): Bot ke reply ka intezar hai...", flush=True)
+
+                    # Jab tak converter bot link bana kar reply na de de, yahin rukega
+                    reply = await conv.get_response()
+                    reply_preview = (reply.text or "Media Reply")[:45].replace("\n", " ")
+                    print(f"[{idx}/{len(selected_deals)}] Bot ne reply de diya: {reply_preview}...", flush=True)
 
                 posted[d["product_id"]] = {
                     "price": d["final_price"],
@@ -376,9 +378,9 @@ async def forward_to_converter(selected_deals, posted, now):
                     "time": now.isoformat(),
                 }
                 sent_count += 1
-                img_status = "With Product Card" if card_path else "Clean Text (No Logo)"
-                print(f"Sent ({img_status} | {d['store']} | {d['product_id']}): {d['caption'][:35].replace(chr(10), ' ')}...", flush=True)
-                await asyncio.sleep(5)
+                await asyncio.sleep(2)  # Reply milne ke baad 2 sec ka safe gap
+            except asyncio.TimeoutError:
+                print(f"[{idx}/{len(selected_deals)}] Timeout: @{CONVERTER_BOT} ne 25s mein reply nahi diya, agle par ja rahe hain.", flush=True)
             except Exception as e:
                 print(f"Send error: {e}", flush=True)
             finally:
@@ -422,7 +424,6 @@ def main():
         if item["discount"] < min_discount:
             continue
 
-        # Pehle link se Product ID aur Store check karein
         primary_info = inspect_product_link(item["links"][0])
         pid = primary_info["product_id"]
         if not pid or pid in seen_ids_this_run:
@@ -437,7 +438,6 @@ def main():
             else:
                 continue
 
-        # Sabhi valid product photos ikattha karein (logos ko filter karke)
         pil_images = []
         for u in item["tg_images"]:
             im = fetch_valid_product_image(u)
@@ -449,7 +449,6 @@ def main():
                 im = fetch_valid_product_image(primary_info["page_image"])
                 if im:
                     pil_images.append(im)
-            # Agar multiple product links hain to unki bhi real photos lein
             for extra_link in item["links"][1:4]:
                 if len(pil_images) >= 4:
                     break
