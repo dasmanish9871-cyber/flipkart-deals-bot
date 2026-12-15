@@ -54,7 +54,6 @@ def save_posted(data):
 def clean_flipkart_url(url):
     parsed = urllib.parse.urlparse(url)
     path = parsed.path
-    # visitretailer jaise broken redirect paths ko reject karein
     if "visitretailer" in path.lower() or path in ["", "/"]:
         return None
     query_params = urllib.parse.parse_qs(parsed.query)
@@ -66,44 +65,57 @@ def clean_flipkart_url(url):
 
 
 def resolve_flipkart_url(short_url):
-    """Short link (fktr.in / fkrt.co / bitli etc.) ko kholkar asli Flipkart URL nikalta hai"""
+    """US server block se bachkar short link ka asli Flipkart URL nikalta hai"""
     if "flipkart.com" in short_url:
         return clean_flipkart_url(short_url)
+
+    # 1. Direct redirect check (HEAD/GET without body)
     try:
-        resp = requests.get(short_url, headers=HEADERS, allow_redirects=True, timeout=10)
+        resp = requests.get(short_url, headers=HEADERS, allow_redirects=True, timeout=8, stream=True)
         final_url = resp.url
+        resp.close()
         if "flipkart.com" in final_url:
-            return clean_flipkart_url(final_url)
+            cleaned = clean_flipkart_url(final_url)
+            if cleaned:
+                return cleaned
     except Exception:
         pass
+
+    # 2. Bypass via Jina Reader proxy if direct blocked
+    try:
+        proxy_url = f"https://r.jina.ai/{short_url}"
+        r = requests.get(proxy_url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=12)
+        if r.status_code == 200:
+            matches = re.findall(r"https?://(?:www\.)?flipkart\.com/[^\s\)\"'>]+", r.text)
+            for m in matches:
+                cleaned = clean_flipkart_url(m)
+                if cleaned and ("/p/" in cleaned or "pid=" in cleaned):
+                    return cleaned
+    except Exception:
+        pass
+
     return None
 
 
 def fetch_flipkart_image(fk_url):
-    """Agar Telegram post mein photo na ho, to Flipkart page se product photo nikalta hai"""
+    """Flipkart block hone par Jina Reader proxy ke zariye product photo nikalta hai"""
     try:
-        resp = requests.get(fk_url, headers=HEADERS, timeout=10)
-        if resp.status_code != 200:
-            return None
-        soup = BeautifulSoup(resp.text, "html.parser")
-        og_img = soup.find("meta", property="og:image")
-        if og_img and og_img.get("content"):
-            img = og_img["content"]
-            if img.startswith("http") and "flipkart" not in img.lower().split("/")[-1]:
-                return img
-        for img_tag in soup.find_all("img", src=True):
-            src = img_tag["src"]
-            if "rukminim" in src and ("/image/" in src):
-                return src.replace("http://", "https://")
+        proxy_url = f"https://r.jina.ai/{fk_url}"
+        r = requests.get(proxy_url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=12)
+        if r.status_code == 200:
+            imgs = re.findall(r"https?://rukminim\d*\.flixcart\.com/image/[^\s\)\"'>]+", r.text)
+            for img in imgs:
+                if any(ext in img.lower() for ext in [".jpg", ".jpeg", ".png", ".webp"]):
+                    return img.replace("http://", "https://")
     except Exception:
         pass
     return None
 
 
 def make_earnkaro_link(flipkart_url):
-    """EarnKaro ke official ekaro redirect format se valid affiliate link banata hai"""
+    """Clean ekaro deep-link format (bina platform=web ke, jisse 400 error nahi aata)"""
     encoded_url = urllib.parse.quote(flipkart_url, safe="")
-    return f"https://ekaro.in/enkr2020/?url={encoded_url}&ref={EARNKARO_RID}&platform=web"
+    return f"https://ekaro.in/enkr2020/?url={encoded_url}&ref={EARNKARO_RID}"
 
 
 def extract_discount_and_prices(text):
@@ -158,7 +170,7 @@ def scrape_channel(channel_username):
         if resp.status_code != 200:
             return deals
         soup = BeautifulSoup(resp.text, "html.parser")
-        messages = soup.find_all("div", class_="tgme_widget_message_wrap")[-12:]
+        messages = soup.find_all("div", class_="tgme_widget_message_wrap")[-15:]
 
         for msg in messages:
             text_div = msg.find("div", class_="tgme_widget_message_text")
