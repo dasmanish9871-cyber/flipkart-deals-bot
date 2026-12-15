@@ -43,6 +43,18 @@ def get_ist_now():
     return datetime.now(timezone(timedelta(hours=5, minutes=30)))
 
 
+def get_next_peak_label(hour):
+    """Agle peak slot ka samay batana."""
+    if hour < 6:
+        return "Subah 6:00 AM IST"
+    elif hour < 13:
+        return "Dopahar 1:00 PM IST"
+    elif hour < 18:
+        return "Sham 6:00 PM IST"
+    else:
+        return "Kal Subah 6:00 AM IST (Raat 11 PM - Subah 5 AM band rahega)"
+
+
 def load_and_cleanup_posted(now):
     """posted.json load karein aur 30 din se purane records auto-delete karein."""
     data = {}
@@ -393,7 +405,7 @@ def scrape_channel(channel_username):
     return deals
 
 
-async def forward_to_converter(selected_deals, posted, now):
+async def forward_to_converter(selected_deals, posted, now, send_status_report):
     sent_count = 0
     async with TelegramClient(StringSession(SESSION_STR), API_ID, API_HASH) as client:
         bot_entity = await client.get_entity(CONVERTER_BOT)
@@ -428,6 +440,22 @@ async def forward_to_converter(selected_deals, posted, now):
                 if card_path and os.path.exists(card_path):
                     os.remove(card_path)
 
+        # Peak slot ya manual run ke ant mein aapke Saved Messages par status bhejna
+        if send_status_report:
+            next_peak = get_next_peak_label(now.hour)
+            report_msg = (
+                f"🤖 **Deals Bot Auto-Report**\n"
+                f"🕒 Run Time: {now.strftime('%d %b, %I:%M %p')} IST\n"
+                f"✅ Is slot mein bheji gayi deals: **{sent_count}**\n"
+                f"📦 Database mein active products: **{len(posted)}**\n"
+                f"⏭️ Agla Peak Slot: **{next_peak}**\n"
+                f"_(Regular slots har 30 min mein 5:00 AM - 10:30 PM tak chalte rahenge)_"
+            )
+            try:
+                await client.send_message("me", report_msg)
+            except Exception as e:
+                print(f"Saved Messages report error: {e}", flush=True)
+
     return sent_count
 
 
@@ -447,7 +475,7 @@ def main():
 
     posted = load_and_cleanup_posted(now)
 
-    is_peak_slot = (event_name == "workflow_dispatch") or (hour in [6, 13, 18] and now.minute < 35)
+    is_peak_slot = (event_name == "workflow_dispatch") or (hour in [6, 13, 18] and now.minute < 45)
     min_discount = 50 if is_peak_slot else 60
     max_posts = 6 if is_peak_slot else 2
 
@@ -512,7 +540,7 @@ def main():
             "caption": caption,
         })
 
-    sent_count = asyncio.run(forward_to_converter(verified_deals, posted, now))
+    sent_count = asyncio.run(forward_to_converter(verified_deals, posted, now, is_peak_slot))
     save_posted(posted)
     print(f"Kaam poora! Kul {sent_count} unique deals bheji gayin.", flush=True)
 
