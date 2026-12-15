@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 # --- Configuration ---
 BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "@publiclinkmk").strip()
-EARNKARO_COOKIE = os.environ.get("EARNKARO_COOKIE", "").strip()
+EARNKARO_RID = "4529567"
 
 # 7 Verified Active Public Telegram Deal Channels
 SOURCE_CHANNELS = [
@@ -25,7 +25,7 @@ SOURCE_CHANNELS = [
 
 DB_FILE = "posted.json"
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Linux; Android 14; OPPO A5 Pro 5G) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+    "User-Agent": "Mozilla/5.0 (Linux; Android 14; OPPO A5 Pro 5G) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
     "Accept-Language": "en-IN,en;q=0.9,hi;q=0.8",
 }
 
@@ -49,164 +49,153 @@ def save_posted(data):
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
+def clean_flipkart_url(url):
+    parsed = urllib.parse.urlparse(url)
+    clean_path = parsed.path
+    query_params = urllib.parse.parse_qs(parsed.query)
+    pid = query_params.get("pid", [""])[0]
+    base = f"https://www.flipkart.com{clean_path}"
+    if pid:
+        return f"{base}?pid={pid}"
+    return base
+
+
 def resolve_flipkart_url(short_url):
     """Short link (fktr.in / fkrt.co / bitli etc.) ko kholkar asli Flipkart URL nikalta hai"""
+    if "flipkart.com" in short_url:
+        return clean_flipkart_url(short_url)
     try:
-        resp = requests.get(short_url, headers=HEADERS, allow_redirects=True, timeout=10)
+        resp = requests.get(short_url, headers=HEADERS, allow_redirects=True, timeout=8)
         final_url = resp.url
         if "flipkart.com" in final_url:
-            parsed = urllib.parse.urlparse(final_url)
-            clean_url = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
-            query = urllib.parse.parse_qs(parsed.query)
-            if "pid" in query:
-                clean_url += f"?pid={query['pid'][0]}"
-            return clean_url
+            return clean_flipkart_url(final_url)
     except Exception:
         pass
     return None
 
 
-def extract_product_id(fk_url):
-    """Flipkart URL se unique Product ID nikalta hai taaki duplicate post na ho"""
-    m = re.search(r"(itm[a-zA-Z0-9]+)", fk_url)
-    if m:
-        return m.group(1)
-    m_pid = re.search(r"pid=([a-zA-Z0-9]+)", fk_url)
-    if m_pid:
-        return m_pid.group(1)
-    return fk_url.split("?")[0]
+def make_earnkaro_link(flipkart_url):
+    """EarnKaro ke official ekaro redirect format se turant affiliate link banata hai"""
+    encoded_url = urllib.parse.quote(flipkart_url, safe="")
+    return f"https://ekaro.in/enkr2020/?url={encoded_url}&ref={EARNKARO_RID}&platform=web"
 
 
-def make_earnkaro_link(fk_url):
-    """EarnKaro API se CSRF token lekar naya profit link (fktr.in) banata hai"""
-    if not EARNKARO_COOKIE:
-        return None
-    session = requests.Session()
-    ek_headers = {
-        "User-Agent": HEADERS["User-Agent"],
-        "Accept": "application/json, text/plain, */*",
-        "Origin": "https://earnkaro.com",
-        "Referer": "https://earnkaro.com/create-earn-link",
-        "Cookie": EARNKARO_COOKIE,
-    }
-    try:
-        csrf_resp = session.get("https://earnkaro.com/pps/user/csrf", headers=ek_headers, timeout=12)
-        csrf_data = csrf_resp.json()
-        token = csrf_data.get("code", "")
-        if not token:
-            print("CSRF token nahi mila - Cookie expire ho sakti hai.")
-            return None
+def extract_discount_and_prices(text):
+    disc = 0
+    disc_match = re.search(r"(\d{1,2})\s*%\s*(?:off|discount|flat)", text, re.IGNORECASE)
+    if disc_match:
+        disc = int(disc_match.group(1))
 
-        post_headers = ek_headers.copy()
-        post_headers["Content-Type"] = "application/json"
-        post_headers["Csrf-Token"] = token
-
-        link_resp = session.post(
-            "https://earnkaro.com/pps/user/makeearnlink",
-            headers=post_headers,
-            json={"link": fk_url},
-            timeout=12,
-        )
-        res_json = link_resp.json()
-        if res_json.get("code") == "success" and res_json.get("shared_link"):
-            return res_json["shared_link"]
-    except Exception as e:
-        print(f"EarnKaro error: {e}")
-    return None
-
-
-def parse_discount_and_price(text):
-    """Message text se discount % aur price nikalta hai"""
-    discount = 0
-    disc_matches = re.findall(r"(\d{2})\s*%\s*off", text, re.IGNORECASE)
-    if disc_matches:
-        discount = max(int(x) for x in disc_matches)
-
-    price = 0
-    price_matches = re.findall(r"(?:₹|Rs\.?|@)\s*(\d[\d,]*)", text, re.IGNORECASE)
-    nums = [int(p.replace(",", "")) for p in price_matches if p.replace(",", "").isdigit()]
-    valid_nums = [n for n in nums if 10 <= n <= 150000]
-    if valid_nums:
-        price = min(valid_nums)
-
-    return discount, price
-
-
-def scrape_telegram_channels():
-    """Sabhi public Telegram channels se taza Flipkart deals aur photo nikalta hai"""
-    deals = []
-    for channel in SOURCE_CHANNELS:
-        url = f"https://t.me/s/{channel}"
+    prices = re.findall(r"(?:₹|Rs\.?|@)\s*([\d,]+)", text, re.IGNORECASE)
+    nums = []
+    for p in prices:
         try:
-            resp = requests.get(url, headers=HEADERS, timeout=10)
-            if resp.status_code != 200:
+            val = int(p.replace(",", ""))
+            if 10 <= val <= 200000:
+                nums.append(val)
+        except ValueError:
+            pass
+
+    deal_price = None
+    mrp = None
+    if len(nums) >= 2:
+        nums_sorted = sorted(list(set(nums)))
+        if len(nums_sorted) >= 2:
+            deal_price = nums_sorted[0]
+            mrp = nums_sorted[-1]
+            if disc == 0 and mrp > deal_price:
+                disc = round(((mrp - deal_price) / mrp) * 100)
+    elif len(nums) == 1:
+        deal_price = nums[0]
+
+    return disc, deal_price, mrp
+
+
+def clean_title(text):
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    clean_lines = []
+    for line in lines:
+        if "http://" in line or "https://" in line or "t.me/" in line:
+            continue
+        if len(line) < 4:
+            continue
+        clean_lines.append(line)
+    title = " | ".join(clean_lines[:2]) if clean_lines else "Flipkart Loot Deal"
+    return title[:180]
+
+
+def scrape_channel(channel_username):
+    url = f"https://t.me/s/{channel_username}"
+    deals = []
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=10)
+        if resp.status_code != 200:
+            return deals
+        soup = BeautifulSoup(resp.text, "html.parser")
+        messages = soup.find_all("div", class_="tgme_widget_message_wrap")[-10:]
+
+        for msg in messages:
+            text_div = msg.find("div", class_="tgme_widget_message_text")
+            if not text_div:
                 continue
-            soup = BeautifulSoup(resp.text, "html.parser")
-            messages = soup.select(".tgme_widget_message_wrap")[-12:]
+            raw_text = text_div.get_text("\n", strip=True)
 
-            for msg in messages:
-                text_el = msg.select_one(".tgme_widget_message_text")
-                if not text_el:
-                    continue
-                raw_text = text_el.get_text("\n", strip=True)
+            links = []
+            for a in text_div.find_all("a", href=True):
+                href = a["href"]
+                if any(k in href.lower() for k in ["flipkart.com", "fkrt", "fktr", "bitli", "amzn", "extp", "wishlink", "earnkaro"]):
+                    if "amzn" not in href.lower():
+                        links.append(href)
 
-                if any(w in raw_text.lower() for w in ["add folder", "referral contest", "win amazon gift", "spin link"]):
-                    continue
+            if not links:
+                continue
 
-                links = [a["href"] for a in text_el.select("a[href]")]
-                target_link = None
-                for l in links:
-                    if any(dom in l for dom in ["fktr.in", "fkrt.co", "fkrt.cc", "flipkart.com", "bitli.in"]):
-                        target_link = l
-                        break
-                if not target_link:
-                    continue
+            img_url = None
+            photo_wrap = msg.find("a", class_="tgme_widget_message_photo_wrap")
+            if photo_wrap and photo_wrap.get("style"):
+                m = re.search(r"url\(['\"]?(https?://[^'\")]+)['\"]?\)", photo_wrap["style"])
+                if m:
+                    img_url = m.group(1)
 
-                photo_url = None
-                photo_el = msg.select_one(".tgme_widget_message_photo_wrap")
-                if photo_el and photo_el.get("style"):
-                    m_img = re.search(r"url\(['\"]?(https?://[^'\")]+)['\"]?\)", photo_el["style"])
-                    if m_img:
-                        photo_url = m_img.group(1)
+            disc, deal_price, mrp = extract_discount_and_prices(raw_text)
+            title = clean_title(raw_text)
 
-                discount, price = parse_discount_and_price(raw_text)
-
-                lines = [ln.strip() for ln in raw_text.split("\n") if ln.strip() and "http" not in ln and "@" not in ln]
-                title = lines[0][:110] if lines else "Flipkart Top Deal"
-                desc = " | ".join(lines[1:3])[:160] if len(lines) > 1 else "Limited time Flipkart discount offer."
-
-                deals.append({
-                    "source": channel,
-                    "raw_link": target_link,
-                    "title": title,
-                    "desc": desc,
-                    "discount": discount,
-                    "price": price,
-                    "photo": photo_url,
-                })
-        except Exception as e:
-            print(f"Channel {channel} skip: {e}")
+            deals.append({
+                "channel": channel_username,
+                "title": title,
+                "raw_link": links[0],
+                "discount": disc,
+                "deal_price": deal_price,
+                "mrp": mrp,
+                "image": img_url,
+            })
+    except Exception as e:
+        print(f"Channel error ({channel_username}): {e}", flush=True)
     return deals
 
 
 def send_telegram_deal(deal, ek_link):
-    """Photo aur profit link ke saath aapke channel par post bhejta hai"""
-    disc_line = f"💥 <b>Discount:</b> {deal['discount']}% OFF\n" if deal["discount"] > 0 else ""
-    price_line = f"💰 <b>Deal Price:</b> ₹{deal['price']}\n" if deal["price"] > 0 else ""
+    price_line = ""
+    if deal["deal_price"] and deal["mrp"] and deal["mrp"] > deal["deal_price"]:
+        price_line = f"💰 <b>Deal Price: ₹{deal['deal_price']:,}</b> (MRP: <s>₹{deal['mrp']:,}</s>)\n"
+    elif deal["deal_price"]:
+        price_line = f"💰 <b>Deal Price: ₹{deal['deal_price']:,}</b>\n"
+
+    disc_line = f"🔥 <b>Discount: {deal['discount']}% OFF</b>\n" if deal["discount"] > 0 else ""
 
     caption = (
-        f"🔥 <b>{deal['title']}</b>\n\n"
-        f"{disc_line}"
+        f"🛍️ <b>{deal['title']}</b>\n\n"
         f"{price_line}"
-        f"📝 {deal['desc']}\n\n"
-        f"🛒 <b>Abhi Kharidein (Flipkart):</b>\n👉 {ek_link}"
+        f"{disc_line}"
+        f"🛒 <b>Buy Now on Flipkart:</b>\n{ek_link}\n\n"
+        f"👉 Join @publiclinkmk for fastest loot deals!"
     )
 
-    if deal.get("photo"):
+    if deal["image"]:
         api_url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto"
         payload = {
             "chat_id": CHAT_ID,
-            "photo": deal["photo"],
+            "photo": deal["image"],
             "caption": caption,
             "parse_mode": "HTML",
         }
@@ -226,67 +215,68 @@ def send_telegram_deal(deal, ek_link):
 
 
 def main():
-    ist_now = get_ist_now()
-    hour = ist_now.hour
-    minute = ist_now.minute
-    print(f"Bot chalu hua (IST): {ist_now.strftime('%Y-%m-%d %H:%M:%S')}")
-
-    # Raat 11:00 PM (23) se subah 5:00 AM (5) tak band rakhein
-    event_name = os.environ.get("GITHUB_EVENT_NAME", "")
-    if event_name == "schedule" and (hour >= 23 or hour < 5):
-        print("Raat ka samay hai (11 PM - 5 AM), bot band hai.")
+    if not BOT_TOKEN:
+        print("Error: TELEGRAM_BOT_TOKEN missing!", flush=True)
         return
 
-    # Subah 6 baje ya shaam 6 baje (ya manual test) = Daily Top 5-6 Deals mode
-    is_daily_top_mode = (hour in [6, 18] and minute < 25) or (event_name == "workflow_dispatch")
-    max_posts = 6 if is_daily_top_mode else 2
-    min_discount_required = 20 if is_daily_top_mode else 50
+    now = get_ist_now()
+    hour = now.hour
+    event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+    print(f"Bot chalu hua (IST): {now.strftime('%Y-%m-%d %H:%M:%S')}", flush=True)
 
-    posted_db = load_posted()
-    raw_deals = scrape_telegram_channels()
-    raw_deals.sort(key=lambda x: x["discount"], reverse=True)
+    # Raat 11 PM se subah 5 AM tak band (manual run ko chhodkar)
+    if event_name != "workflow_dispatch" and (hour >= 23 or hour < 5):
+        print("Night mode (11 PM - 5 AM): Abhi post nahi hoga.", flush=True)
+        return
 
-    posted_count = 0
-    for deal in raw_deals:
-        if posted_count >= max_posts:
+    posted = load_posted()
+    is_top_deals_slot = (event_name == "workflow_dispatch") or (hour in [6, 18] and now.minute < 35)
+
+    all_candidates = []
+    for ch in SOURCE_CHANNELS:
+        ch_deals = scrape_channel(ch)
+        all_candidates.extend(ch_deals)
+
+    print(f"Kul {len(all_candidates)} candidate messages mile.", flush=True)
+
+    valid_deals = []
+    seen_urls = set()
+
+    for d in all_candidates:
+        if not is_top_deals_slot and d["discount"] < 50:
+            continue
+
+        fk_url = resolve_flipkart_url(d["raw_link"])
+        if not fk_url or fk_url in posted or fk_url in seen_urls:
+            continue
+
+        seen_urls.add(fk_url)
+        d["fk_url"] = fk_url
+        valid_deals.append(d)
+
+        if len(valid_deals) >= (6 if is_top_deals_slot else 4):
             break
 
-        if deal["discount"] < min_discount_required and not is_daily_top_mode:
-            continue
+    valid_deals.sort(key=lambda x: x["discount"], reverse=True)
+    limit = 6 if is_top_deals_slot else 4
+    selected = valid_deals[:limit]
 
-        fk_url = resolve_flipkart_url(deal["raw_link"])
-        if not fk_url:
-            continue
-
-        prod_id = extract_product_id(fk_url)
-        new_price = deal["price"]
-
-        # Duplicate check: pehle post ho chuka hai to tabhi dalein jab daam 40% se zyada gira ho
-        if prod_id in posted_db:
-            old_price = posted_db[prod_id].get("price", 0)
-            if old_price > 0 and new_price > 0 and new_price <= (old_price * 0.60):
-                print(f"Bada price drop mila! {old_price} -> {new_price}")
-            else:
-                continue
-
-        ek_link = make_earnkaro_link(fk_url)
-        if not ek_link:
-            continue
-
-        if send_telegram_deal(deal, ek_link):
-            posted_db[prod_id] = {
-                "price": new_price,
-                "title": deal["title"],
-                "time": ist_now.isoformat(),
+    sent_count = 0
+    for d in selected:
+        ek_link = make_earnkaro_link(d["fk_url"])
+        if send_telegram_deal(d, ek_link):
+            posted[d["fk_url"]] = {
+                "title": d["title"],
+                "time": now.isoformat(),
+                "discount": d["discount"],
             }
-            posted_count += 1
-            print(f"Post ho gaya ({posted_count}/{max_posts}): {deal['title']}")
+            sent_count += 1
+            print(f"Posted: {d['title'][:50]}...", flush=True)
             time.sleep(2)
 
-    save_posted(posted_db)
-    print(f"Kaam poora! Kul {posted_count} deals post hui.")
+    save_posted(posted)
+    print(f"Kaam poora! Kul {sent_count} deals post hui.", flush=True)
 
 
 if __name__ == "__main__":
     main()
-              
