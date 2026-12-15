@@ -2,41 +2,41 @@ name: Flipkart EarnKaro Auto Bot
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    # Har 30 minute mein chalega
+    - cron: '0,30 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  run-deals-bot:
+  run-bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
 
     steps:
-      - name: Code download karein
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Python setup karein
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Zaroori libraries install karein
-        run: pip install -r requirements.txt
-
-      - name: Bot chalayein
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          EARNKARO_COOKIE: ${{ secrets.EARNKARO_COOKIE }}
-        run: python bot.py
-
-      - name: Posted history save karein
+      - name: Install dependencies
         run: |
-          git config --local user.email "bot@github.com"
-          git config --local user.name "Deals Bot"
-          git add posted.json || true
-          git diff --staged --quiet || git commit -m "Update posted deals"
-          git push
-          
+          pip install -r requirements.txt
+
+      - name: Run Deals Bot
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_SESSION: ${{ secrets.TG_SESSION }}
+        run: |
+          python bot.py
+
+      - name: Save posted history
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add posted.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update posted deals" && git push)
