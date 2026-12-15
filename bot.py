@@ -58,37 +58,51 @@ def save_posted(data):
 
 
 def extract_product_id(final_url):
-    """Asli product URL se unique Product ID nikalna taaki wahi product dobara post na ho."""
+    """Asli product URL se unique Product ID nikalna."""
     u = final_url.lower()
-    # Amazon ASIN (/dp/B0XXXXXXX ya /gp/product/B0XXXXXXX)
     m_amz = re.search(r"/(?:dp|gp/product)/([a-z0-9]{10})", u)
     if m_amz:
-        return f"amz_{m_amz.group(1)}"
+        return f"amz_{m_amz.group(1)}", True
 
-    # Flipkart PID ya /p/itm...
     parsed = urlparse(final_url)
     qs = parse_qs(parsed.query)
     if "pid" in qs and qs["pid"]:
-        return f"fk_{qs['pid'][0].lower()}"
+        return f"fk_{qs['pid'][0].lower()}", True
     m_fk = re.search(r"/p/(itm[a-z0-9]+)", u)
     if m_fk:
-        return f"fk_{m_fk.group(1)}"
+        return f"fk_{m_fk.group(1)}", True
 
-    # Myntra product numeric ID (/12345678/buy)
     m_myn = re.search(r"/(\d{6,12})/buy", u)
     if m_myn:
-        return f"myn_{m_myn.group(1)}"
+        return f"myn_{m_myn.group(1)}", True
 
-    # Fallback: clean path bina query parameters ke
     clean_path = f"{parsed.netloc}{parsed.path}".rstrip("/")
-    return f"url_{clean_path[:80]}"
+    return f"url_{clean_path[:80]}", False
+
+
+def is_valid_product_image(img_url):
+    """Generic brand logo (Myntra/Amazon/Flipkart logo) ko filter karna."""
+    if not img_url or not img_url.startswith("http"):
+        return False
+    low = img_url.lower()
+    bad_keywords = [
+        "logo", "icon", "placeholder", "linkredirect", "og-image", "og_image",
+        "share", "default", "myntra.com/assets", "amazon-og", "flipkart-og",
+        "promos", "banner", "social"
+    ]
+    if any(b in low for b in bad_keywords):
+        return False
+    # Asli product images aam taur par CDN paths (m.media-amazon, rukminim, assets.myntassets) par hoti hain
+    good_cdns = ["media-amazon.com/images/i/", "rukminim", "myntassets.com/", "telesco.pe/file/"]
+    return any(c in low for c in good_cdns)
 
 
 def inspect_product_link(short_url):
-    """Link ke andar jakar asli URL, Product ID, current price aur product image nikalna."""
+    """Link ke andar jakar asli URL, Product ID, price aur sirf asli product photo nikalna."""
     info = {
         "final_url": short_url,
         "product_id": None,
+        "is_single_product": False,
         "page_price": None,
         "page_image": None,
         "store": "Online",
@@ -97,7 +111,9 @@ def inspect_product_link(short_url):
         resp = requests.get(short_url, headers=HEADERS, timeout=8, allow_redirects=True)
         final_url = resp.url
         info["final_url"] = final_url
-        info["product_id"] = extract_product_id(final_url)
+        pid, is_single = extract_product_id(final_url)
+        info["product_id"] = pid
+        info["is_single_product"] = is_single
 
         low_u = final_url.lower()
         if "amazon." in low_u:
@@ -107,17 +123,15 @@ def inspect_product_link(short_url):
         elif "myntra." in low_u:
             info["store"] = "Myntra"
 
-        if resp.status_code == 200 and len(resp.text) > 1000:
+        # Sirf single product page se hi og:image uthayein (collection pages se brand logo aata hai)
+        if is_single and resp.status_code == 200 and len(resp.text) > 1000:
             soup = BeautifulSoup(resp.text, "html.parser")
-
-            # 1. Product Image (og:image ya twitter:image se)
             og_img = soup.find("meta", property="og:image") or soup.find("meta", attrs={"name": "twitter:image"})
             if og_img and og_img.get("content"):
-                img_cand = og_img["content"].strip()
-                if img_cand.startswith("http") and not any(x in img_cand.lower() for x in ["logo", "icon", "placeholder", "linkredirect"]):
-                    info["page_image"] = img_cand
+                cand = og_img["content"].strip()
+                if is_valid_product_image(cand):
+                    info["page_image"] = cand
 
-            # 2. Page ke andar se current selling price nikalne ki koshish
             price_meta = soup.find("meta", property="product:price:amount") or soup.find("meta", property="og:price:amount")
             if price_meta and price_meta.get("content"):
                 try:
@@ -125,7 +139,9 @@ def inspect_product_link(short_url):
                 except Exception:
                     pass
     except Exception:
-        info["product_id"] = extract_product_id(short_url)
+        pid, is_single = extract_product_id(short_url)
+        info["product_id"] = pid
+        info["is_single_product"] = is_single
 
     return info
 
@@ -147,7 +163,7 @@ def extract_price_and_discount(text):
 
 
 def build_human_caption(raw_text, store, discount):
-    """Offer aur category ke hisab se natural human-written post."""
+    """Links ko alag clean line par rakhna taaki mobile par link beech se na toote."""
     url_pattern = re.compile(r"(https?://\S+)")
     lines = [l.strip() for l in raw_text.splitlines() if l.strip()]
 
@@ -170,32 +186,35 @@ def build_human_caption(raw_text, store, discount):
         if line:
             cleaned.append(line)
 
-    url_count = sum(1 for l in cleaned if url_pattern.search(l))
     body = []
     i = 0
     while i < len(cleaned):
         curr = cleaned[i]
         nxt = cleaned[i + 1] if i + 1 < len(cleaned) else ""
-        if not url_pattern.search(curr) and url_pattern.match(nxt) and len(curr) <= 32:
-            body.append(f"• {curr.rstrip(':- ')} 👉 {nxt}")
+
+        # Case 1: Label ek line mein aur Link agali line mein
+        if not url_pattern.search(curr) and url_pattern.match(nxt) and len(curr) <= 35:
+            lbl = curr.rstrip(":- ").strip()
+            body.append(f"• {lbl}\n👉 {nxt}")
             i += 2
             continue
+
+        # Case 2: Ek hi line mein Label + Link dono (unhe 2 clean lines mein todein taaki URL wrap na ho)
         if url_pattern.search(curr):
             parts = url_pattern.split(curr)
-            buf = []
             for p in parts:
                 p = p.strip()
                 if not p:
                     continue
                 if url_pattern.match(p):
-                    buf.append(f"Buy Now 👇\n{p}" if (url_count == 1 and not buf) else f"👉 {p}")
+                    body.append(f"👉 {p}")
                 else:
                     lbl = p.rstrip(":- ").strip()
                     if lbl:
-                        buf.append(f"• {lbl}")
-            body.append(" ".join(buf))
+                        body.append(f"• {lbl}")
             i += 1
             continue
+
         body.append(curr)
         i += 1
 
@@ -221,7 +240,8 @@ def download_image(img_url):
         return None
     try:
         r = requests.get(img_url, headers=HEADERS, timeout=8)
-        if r.status_code == 200 and len(r.content) > 1500:
+        # 5 KB se chhoti file aksar icon/placeholder hoti hai, use ignore karein
+        if r.status_code == 200 and len(r.content) > 5000:
             path = "temp_deal.jpg"
             with open(path, "wb") as f:
                 f.write(r.content)
@@ -258,15 +278,15 @@ def scrape_channel(channel_username):
                 ]):
                     links.append(href)
 
-            if not links:
+            # 4 se zyada links wali badi category lists ko skip karein taaki single product deals aayein
+            if not links or len(links) > 4:
                 continue
 
-            # Telegram post ki photo check karein
             tg_img = None
             photo_wrap = msg.find("a", class_="tgme_widget_message_photo_wrap")
             if photo_wrap and photo_wrap.get("style"):
                 m = re.search(r"url\(['\"]?(https?://[^'\")]+)['\"]?\)", photo_wrap["style"])
-                if m:
+                if m and is_valid_product_image(m.group(1)):
                     tg_img = m.group(1)
 
             text_price, disc = extract_price_and_discount(raw_text)
@@ -303,7 +323,7 @@ async def forward_to_converter(selected_deals, posted, now):
                     "time": now.isoformat(),
                 }
                 sent_count += 1
-                print(f"Sent ({d['store']} | ID: {d['product_id']} | ₹{d['final_price']}): {d['caption'][:35].replace(chr(10), ' ')}...", flush=True)
+                print(f"Sent ({d['store']} | Photo: {bool(local_img)} | ₹{d['final_price']}): {d['caption'][:35].replace(chr(10), ' ')}...", flush=True)
                 await asyncio.sleep(5)
             except Exception as e:
                 print(f"Send error: {e}", flush=True)
@@ -324,14 +344,11 @@ def main():
     event_name = os.environ.get("GITHUB_EVENT_NAME", "")
     print(f"Bot chalu hua (IST): {now.strftime('%Y-%m-%d %H:%M:%S')}", flush=True)
 
-    # Subah 5:00 AM se Raat 11:00 PM tak hi chalega
     if event_name != "workflow_dispatch" and (hour >= 23 or hour < 5):
         print("Night mode (11 PM - 5 AM): Band hai.", flush=True)
         return
 
     posted = load_posted()
-
-    # Subah (6 AM), Dopahar (1 PM), Sham (6 PM) par 5-6 top deals; baaki slots par sirf 60%+ loot deals
     is_peak_slot = (event_name == "workflow_dispatch") or (hour in [6, 13, 18] and now.minute < 35)
     min_discount = 50 if is_peak_slot else 60
     max_posts = 6 if is_peak_slot else 2
@@ -340,8 +357,8 @@ def main():
     for ch in SOURCE_CHANNELS:
         all_candidates.extend(scrape_channel(ch))
 
-    # High discount wali deals ko pehle check karein
-    all_candidates.sort(key=lambda x: x["discount"], reverse=True)
+    # Jin deals mein photo hai aur discount zyada hai unhe priority dein
+    all_candidates.sort(key=lambda x: (bool(x["tg_image"]), x["discount"]), reverse=True)
 
     verified_deals = []
     seen_ids_this_run = set()
@@ -352,7 +369,6 @@ def main():
         if item["discount"] < min_discount:
             continue
 
-        # Link ke andar jakar Product ID, Price aur Image check karein
         link_data = inspect_product_link(item["first_link"])
         pid = link_data["product_id"]
         if not pid or pid in seen_ids_this_run:
@@ -360,15 +376,13 @@ def main():
 
         current_price = link_data["page_price"] or item["text_price"] or 0
 
-        # Duplicate check: agar pehle post ho chuka hai, to tabhi dubara dale jab daam 50%+ aur gira ho
         if pid in posted and isinstance(posted[pid], dict):
             old_price = posted[pid].get("price", 0)
             if old_price and current_price and current_price <= (old_price * 0.5):
-                print(f"Big Price Drop! {pid}: Purana ₹{old_price} -> Naya ₹{current_price}", flush=True)
+                print(f"Big Price Drop! {pid}: ₹{old_price} -> ₹{current_price}", flush=True)
             else:
                 continue
 
-        # Image priority: pehle Telegram post ki photo, nahi to product link ke andar se nikali gayi photo
         final_img = item["tg_image"] or link_data["page_image"]
         store = link_data["store"]
         caption = build_human_caption(item["raw_text"], store, item["discount"])
