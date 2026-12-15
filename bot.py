@@ -262,6 +262,12 @@ def extract_price_and_discount(text):
     if not disc and len(prices) >= 2 and prices[-1] > prices[0]:
         disc = round(((prices[-1] - prices[0]) / prices[-1]) * 100)
 
+    # Agar text mein % ya MRP nahi likha par sasti deal/loot keywords hain, to default 55% maanein
+    if disc == 0:
+        low_t = text.lower()
+        if any(w in low_t for w in ["loot", "under 99", "under 149", "under 199", "under 299", "under ₹", "price drop", "steal deal"]):
+            disc = 55
+
     return current_price, disc
 
 
