@@ -1,6 +1,7 @@
 import os
 import re
 import json
+import random
 import asyncio
 from datetime import datetime, timezone, timedelta
 import requests
@@ -69,52 +70,127 @@ def extract_discount(text):
     return disc
 
 
-def format_unique_post(raw_text, discount):
-    """Purane channel ke text ko clean karke unique style aur Buy Now ke saath sajana."""
-    url_pattern = re.compile(r"(https?://\S+)")
-    formatted_lines = []
+def get_natural_context(raw_text, discount):
+    """Offer ke type aur product ke hisab se natural human-style opening aur closing."""
+    t = raw_text.lower()
 
-    for line in raw_text.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-
-        l_low = line.lower()
-        # Purane channel ke naam ya spam lines hatayein
-        if any(w in l_low for w in ["join @", "subscribe", "telegram.me", "t.me/", "forwarded from", "share with"]):
-            continue
-
-        # Purane 'Link:' ya 'Buy:' shabdon ko saaf karein
-        line = re.sub(r"^(?:link|buy\s*link|order\s*now|shop\s*now)\s*[:\-]\s*", "", line, flags=re.IGNORECASE).strip()
-
-        # Agar line mein URL hai, to uske upar '🛒 Buy Now 👇' lagayein
-        if url_pattern.search(line):
-            parts = url_pattern.split(line)
-            for part in parts:
-                part = part.strip()
-                if not part:
-                    continue
-                if url_pattern.match(part):
-                    formatted_lines.append(f"🛒 Buy Now 👇\n{part}")
-                else:
-                    clean_label = part.rstrip(":- ")
-                    if clean_label:
-                        formatted_lines.append(f"✨ {clean_label}")
-        else:
-            formatted_lines.append(line)
-
-    body = "\n".join(formatted_lines)
-
-    # Top header discount ke hisab se
-    if discount >= 70:
-        header = f"🔥 MEGA LOOT ({discount}% OFF) 🔥"
-    elif discount >= 50:
-        header = f"⚡ SUPER DEAL ({discount}% OFF) ⚡"
+    # Store detect karein
+    if any(k in t for k in ["myntra", "myntr"]):
+        store = "Myntra"
+    elif any(k in t for k in ["amazon", "amzn"]):
+        store = "Amazon"
+    elif any(k in t for k in ["flipkart", "fkrt", "fktr"]):
+        store = "Flipkart"
     else:
-        header = "🛍️ TRENDING OFFER ALERT 🛍️"
+        store = "Online"
 
-    footer = "⏳ Limited Time Stock — Jaldi Order Karein!"
-    final_post = f"{header}\n\n{body}\n\n{footer}"
+    # Category ke hisab se natural note
+    if any(k in t for k in ["shirt", "tshirt", "t-shirt", "jeans", "kurta", "kurti", "saree", "dress", "jacket", "hoodie", "clothing", "wear", "libas", "highlander", "roadster", "size"]):
+        if discount >= 75:
+            opener = f"👕 {store} Fashion Loot ({discount}% Off)"
+        else:
+            opener = f"👕 {store} Fashion Deal"
+        note = "Apna size jaldi check kar lein, stock fast khatam hota hai."
+
+    elif any(k in t for k in ["shoe", "sneaker", "sandal", "slipper", "boot", "footwear", "campus", "puma", "nike", "adidas"]):
+        opener = f"👟 {store} Footwear Offer" + (f" ({discount}% Off)" if discount >= 60 else "")
+        note = "Common sizes jaldi out of stock ho jate hain."
+
+    elif any(k in t for k in ["phone", "iphone", "watch", "smartwatch", "earbuds", "tws", "charger", "powerbank", "laptop", "trimmer", "speaker", "headphone", "boat", "noise"]):
+        opener = f"⚡ {store} Price Drop Alert"
+        note = "Rate kabhi bhi wapas badh sakta hai, zaroorat ho to turant grab karein."
+
+    elif any(k in t for k in ["grocery", "soap", "shampoo", "oil", "detergent", "pack of", "combo", "kitchen", "bottle", "bedsheet"]):
+        opener = f"🏠 {store} Daily Essentials Deal"
+        note = "Ghar ke kaam ki badiya bachat deal hai."
+
+    else:
+        if discount >= 75:
+            opener = f"🔥 {store} Loot Offer ({discount}% Off)"
+        elif discount >= 50:
+            opener = f"💥 {store} Best Deal ({discount}% Off)"
+        else:
+            opener = f"🛍️ {store} Offer Update"
+        note = "Offer price kabhi bhi change ho sakta hai."
+
+    return opener, note
+
+
+def format_human_post(raw_text, discount):
+    """Purane channel ka spam hata kar natural human-style post banana."""
+    url_pattern = re.compile(r"(https?://\S+)")
+    raw_lines = [l.strip() for l in raw_text.splitlines() if l.strip()]
+
+    cleaned_lines = []
+    skip_next_if_username = False
+
+    for line in raw_lines:
+        l_low = line.lower()
+
+        # 'via' ke baad agali line mein '@ConfluxBot' aata hai — dono hatayein
+        if l_low == "via":
+            skip_next_if_username = True
+            continue
+        if skip_next_if_username:
+            skip_next_if_username = False
+            if line.startswith("@"):
+                continue
+
+        # Purane channels ke naam, credit ya spam lines hatayein
+        if any(w in l_low for w in ["join @", "subscribe", "telegram.me", "t.me/", "forwarded from", "share with", "via @"]):
+            continue
+        if line.startswith("@"):
+            continue
+
+        # Purane 'Link:' / 'Buy:' prefix saaf karein
+        line = re.sub(r"^(?:link|buy\s*link|order\s*now|shop\s*now)\s*[:\-]\s*", "", line, flags=re.IGNORECASE).strip()
+        if line:
+            cleaned_lines.append(line)
+
+    # Size-wise links vs Single link ko alag-alag clean tarike se format karein
+    url_count = sum(1 for l in cleaned_lines if url_pattern.search(l))
+    formatted_body = []
+    i = 0
+
+    while i < len(cleaned_lines):
+        curr = cleaned_lines[i]
+        nxt = cleaned_lines[i + 1] if i + 1 < len(cleaned_lines) else ""
+
+        # Case 1: 'Size L :' ek line mein aur link agali line mein hai
+        if not url_pattern.search(curr) and url_pattern.match(nxt) and len(curr) <= 32:
+            label = curr.rstrip(":- ").strip()
+            formatted_body.append(f"• {label} 👉 {nxt}")
+            i += 2
+            continue
+
+        # Case 2: Ek hi line mein label + link dono hain (e.g. 'Shirts : https://...')
+        if url_pattern.search(curr):
+            parts = url_pattern.split(curr)
+            line_buf = []
+            for p in parts:
+                p = p.strip()
+                if not p:
+                    continue
+                if url_pattern.match(p):
+                    if url_count == 1 and not line_buf:
+                        line_buf.append(f"Buy Now 👇\n{p}")
+                    else:
+                        line_buf.append(f"👉 {p}")
+                else:
+                    clean_lbl = p.rstrip(":- ").strip()
+                    if clean_lbl:
+                        line_buf.append(f"• {clean_lbl}")
+            formatted_body.append(" ".join(line_buf))
+            i += 1
+            continue
+
+        formatted_body.append(curr)
+        i += 1
+
+    opener, note = get_natural_context(raw_text, discount)
+    body_text = "\n".join(formatted_body)
+
+    final_post = f"{opener}\n\n{body_text}\n\n💡 {note}"
     return final_post[:950]
 
 
@@ -164,7 +240,7 @@ def scrape_channel(channel_username):
             if not links:
                 continue
 
-            # Original post ki photo URL nikalna
+            # Original post ki photo URL nikalna (single ya album photo dono check karein)
             img_url = None
             photo_wrap = msg.find("a", class_="tgme_widget_message_photo_wrap")
             if photo_wrap and photo_wrap.get("style"):
@@ -177,15 +253,15 @@ def scrape_channel(channel_username):
             unique_key = f"{channel_username}_{msg_id}"
 
             disc = extract_discount(raw_text)
-            unique_text = format_unique_post(raw_text, disc)
+            clean_post = format_human_post(raw_text, disc)
 
-            if len(unique_text) < 35:
+            if len(clean_post) < 35:
                 continue
 
             deals.append({
                 "key": unique_key,
                 "channel": channel_username,
-                "text": unique_text,
+                "text": clean_post,
                 "discount": disc,
                 "image": img_url,
             })
@@ -205,7 +281,8 @@ async def forward_to_converter(selected_deals, posted, now):
                 if local_img and os.path.exists(local_img):
                     await client.send_file(bot_entity, file=local_img, caption=d["text"])
                 else:
-                    await client.send_message(bot_entity, d["text"], link_preview=True)
+                    # link_preview=False rakhne se trackingv3 ka bada logo box nahi aayega
+                    await client.send_message(bot_entity, d["text"], link_preview=False)
 
                 posted[d["key"]] = {
                     "channel": d["channel"],
@@ -213,7 +290,7 @@ async def forward_to_converter(selected_deals, posted, now):
                     "discount": d["discount"],
                 }
                 sent_count += 1
-                status_tag = "With Photo" if local_img else "Text Only"
+                status_tag = "With Photo" if local_img else "Clean Text"
                 print(f"Sent ({status_tag}) to @{CONVERTER_BOT}: {d['text'][:40].replace(chr(10), ' ')}...", flush=True)
                 await asyncio.sleep(5)
             except Exception as e:
