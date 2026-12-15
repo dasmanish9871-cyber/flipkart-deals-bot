@@ -208,5 +208,35 @@
     "price": 103,
     "store": "Online",
     "time": "2026-12-15T20:03:20.496800+05:30"
+  },
+  "amz_b06xk8ry1q": {
+    "price": 205,
+    "store": "Amazon",
+    "time": "2026-12-15T20:13:57.881539+05:30"
+  },
+  "url_fkrt.cc/zQtGDLV": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-15T20:13:57.881539+05:30"
+  },
+  "url_linkredirect.in/visitretailer/2276": {
+    "price": 0,
+    "store": "Flipkart",
+    "time": "2026-12-15T20:13:57.881539+05:30"
+  },
+  "url_": {
+    "price": 85,
+    "store": "Online",
+    "time": "2026-12-15T20:13:57.881539+05:30"
+  },
+  "url_www.myntra.com/libas": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-15T20:13:57.881539+05:30"
+  },
+  "url_www.amazon.in/s/ref=as_li_ss_tl": {
+    "price": 0,
+    "store": "Amazon",
+    "time": "2026-12-15T20:13:57.881539+05:30"
   }
 }
