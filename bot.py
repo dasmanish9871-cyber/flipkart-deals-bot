@@ -43,16 +43,16 @@ def get_ist_now():
     return datetime.now(timezone(timedelta(hours=5, minutes=30)))
 
 
-def get_next_peak_label(hour):
-    """Agle peak slot ka samay batana."""
+def get_next_peak_label_hindi(hour):
+    """अगले मुख्य (Peak) स्लॉट का समय हिंदी में बताना।"""
     if hour < 6:
-        return "Subah 6:00 AM IST"
+        return "सुबह 6:00 AM"
     elif hour < 13:
-        return "Dopahar 1:00 PM IST"
+        return "दोपहर 1:00 PM"
     elif hour < 18:
-        return "Sham 6:00 PM IST"
+        return "शाम 6:00 PM"
     else:
-        return "Kal Subah 6:00 AM IST (Raat 11 PM - Subah 5 AM band rahega)"
+        return "कल सुबह 6:00 AM (रात 11:00 PM से सुबह 5:00 AM तक बंद रहेगा)"
 
 
 def load_and_cleanup_posted(now):
@@ -440,16 +440,16 @@ async def forward_to_converter(selected_deals, posted, now, send_status_report):
                 if card_path and os.path.exists(card_path):
                     os.remove(card_path)
 
-        # Peak slot ya manual run ke ant mein aapke Saved Messages par status bhejna
+        # Saved Messages में पूरी तरह हिंदी में समय और रिपोर्ट भेजना
         if send_status_report:
-            next_peak = get_next_peak_label(now.hour)
+            next_peak = get_next_peak_label_hindi(now.hour)
             report_msg = (
-                f"🤖 **Deals Bot Auto-Report**\n"
-                f"🕒 Run Time: {now.strftime('%d %b, %I:%M %p')} IST\n"
-                f"✅ Is slot mein bheji gayi deals: **{sent_count}**\n"
-                f"📦 Database mein active products: **{len(posted)}**\n"
-                f"⏭️ Agla Peak Slot: **{next_peak}**\n"
-                f"_(Regular slots har 30 min mein 5:00 AM - 10:30 PM tak chalte rahenge)_"
+                f"🤖 **डील्स बॉट ऑटो-रिपोर्ट**\n"
+                f"🕒 चलने का समय: {now.strftime('%d %b, %I:%M %p')}\n"
+                f"✅ इस बार भेजी गई डील्स: **{sent_count}**\n"
+                f"📦 कुल सेव किए गए प्रोडक्ट्स: **{len(posted)}**\n"
+                f"⏭️ अगला मुख्य (Peak) समय: **{next_peak}**\n"
+                f"_(बाकी समय हर 30 मिनट में सुबह 5:00 AM से रात 10:30 PM तक अपने आप चलता रहेगा)_"
             )
             try:
                 await client.send_message("me", report_msg)
