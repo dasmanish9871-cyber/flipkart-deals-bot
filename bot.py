@@ -69,6 +69,55 @@ def extract_discount(text):
     return disc
 
 
+def format_unique_post(raw_text, discount):
+    """Purane channel ke text ko clean karke unique style aur Buy Now ke saath sajana."""
+    url_pattern = re.compile(r"(https?://\S+)")
+    formatted_lines = []
+
+    for line in raw_text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+
+        l_low = line.lower()
+        # Purane channel ke naam ya spam lines hatayein
+        if any(w in l_low for w in ["join @", "subscribe", "telegram.me", "t.me/", "forwarded from", "share with"]):
+            continue
+
+        # Purane 'Link:' ya 'Buy:' shabdon ko saaf karein
+        line = re.sub(r"^(?:link|buy\s*link|order\s*now|shop\s*now)\s*[:\-]\s*", "", line, flags=re.IGNORECASE).strip()
+
+        # Agar line mein URL hai, to uske upar '🛒 Buy Now 👇' lagayein
+        if url_pattern.search(line):
+            parts = url_pattern.split(line)
+            for part in parts:
+                part = part.strip()
+                if not part:
+                    continue
+                if url_pattern.match(part):
+                    formatted_lines.append(f"🛒 Buy Now 👇\n{part}")
+                else:
+                    clean_label = part.rstrip(":- ")
+                    if clean_label:
+                        formatted_lines.append(f"✨ {clean_label}")
+        else:
+            formatted_lines.append(line)
+
+    body = "\n".join(formatted_lines)
+
+    # Top header discount ke hisab se
+    if discount >= 70:
+        header = f"🔥 MEGA LOOT ({discount}% OFF) 🔥"
+    elif discount >= 50:
+        header = f"⚡ SUPER DEAL ({discount}% OFF) ⚡"
+    else:
+        header = "🛍️ TRENDING OFFER ALERT 🛍️"
+
+    footer = "⏳ Limited Time Stock — Jaldi Order Karein!"
+    final_post = f"{header}\n\n{body}\n\n{footer}"
+    return final_post[:950]
+
+
 def download_image(img_url):
     if not img_url:
         return None
@@ -127,23 +176,17 @@ def scrape_channel(channel_username):
             msg_id = post_link["href"].split("/")[-1] if post_link and post_link.get("href") else raw_text[:30]
             unique_key = f"{channel_username}_{msg_id}"
 
-            # Clean deal text
-            clean_lines = []
-            for line in raw_text.splitlines():
-                l_low = line.lower()
-                if any(w in l_low for w in ["join @", "subscribe", "telegram.me", "t.me/"]):
-                    continue
-                clean_lines.append(line.strip())
-            clean_deal_text = "\n".join([l for l in clean_lines if l])
+            disc = extract_discount(raw_text)
+            unique_text = format_unique_post(raw_text, disc)
 
-            if len(clean_deal_text) < 15:
+            if len(unique_text) < 35:
                 continue
 
             deals.append({
                 "key": unique_key,
                 "channel": channel_username,
-                "text": clean_deal_text[:950],
-                "discount": extract_discount(raw_text),
+                "text": unique_text,
+                "discount": disc,
                 "image": img_url,
             })
     except Exception as e:
@@ -214,7 +257,7 @@ def main():
         if not is_top_deals_slot and d["discount"] < 50:
             continue
 
-        text_sig = re.sub(r"\W+", "", d["text"].lower())[:45]
+        text_sig = re.sub(r"\W+", "", d["text"].lower())[:50]
         if not text_sig or text_sig in seen_texts:
             continue
 
