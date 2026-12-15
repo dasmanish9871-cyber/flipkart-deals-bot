@@ -43,15 +43,40 @@ def get_ist_now():
     return datetime.now(timezone(timedelta(hours=5, minutes=30)))
 
 
-def load_posted():
+def load_and_cleanup_posted(now):
+    """posted.json load karein aur 30 din se purane records auto-delete karein."""
+    data = {}
     if os.path.exists(DB_FILE):
         try:
             with open(DB_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                return data if isinstance(data, dict) else {}
+                raw = json.load(f)
+                if isinstance(raw, dict):
+                    data = raw
         except Exception:
-            return {}
-    return {}
+            data = {}
+
+    cleaned = {}
+    cutoff = now - timedelta(days=30)
+    removed_count = 0
+
+    for pid, meta in data.items():
+        if not isinstance(meta, dict) or "time" not in meta:
+            removed_count += 1
+            continue
+        try:
+            post_time = datetime.fromisoformat(meta["time"])
+            if post_time.tzinfo is None:
+                post_time = post_time.replace(tzinfo=timezone(timedelta(hours=5, minutes=30)))
+            if post_time >= cutoff:
+                cleaned[pid] = meta
+            else:
+                removed_count += 1
+        except Exception:
+            cleaned[pid] = meta
+
+    if removed_count > 0:
+        print(f"Auto-Cleanup: {removed_count} purane (30+ days) records hataye gaye.", flush=True)
+    return cleaned
 
 
 def save_posted(data):
@@ -82,7 +107,6 @@ def extract_product_id(final_url):
 
 
 def is_brand_logo_image(img_url, pil_img):
-    """Myntra, Amazon, Flipkart ke default brand logos ko pehchan kar reject karna."""
     low_u = img_url.lower()
     bad_keywords = [
         "logo", "icon", "placeholder", "linkredirect", "myntra-logo",
@@ -105,6 +129,23 @@ def is_brand_logo_image(img_url, pil_img):
     return False
 
 
+def remove_white_bg_clean(pil_img):
+    """Safed background hata kar soft-gray studio card par product cutout lagana."""
+    rgba = pil_img.convert("RGBA")
+    datas = rgba.getdata()
+    new_data = []
+    for r, g, b, a in datas:
+        if r > 238 and g > 238 and b > 238:
+            new_data.append((255, 255, 255, 0))
+        else:
+            new_data.append((r, g, b, a))
+    rgba.putdata(new_data)
+
+    bg = Image.new("RGBA", rgba.size, (241, 244, 249, 255))
+    bg.alpha_composite(rgba)
+    return bg.convert("RGB")
+
+
 def fetch_valid_product_image(img_url):
     if not img_url:
         return None
@@ -113,7 +154,7 @@ def fetch_valid_product_image(img_url):
         if r.status_code == 200 and len(r.content) > 2500:
             im = Image.open(io.BytesIO(r.content))
             if not is_brand_logo_image(img_url, im):
-                return im.convert("RGB")
+                return remove_white_bg_clean(im)
     except Exception:
         pass
     return None
@@ -163,7 +204,6 @@ def inspect_product_link(short_url):
 
 
 def build_clean_collage(images_list, store, discount):
-    """1 ya 2-4 product photos ko ek clean, modern poster card mein jodna."""
     valid_imgs = [im for im in images_list if im is not None][:4]
     if not valid_imgs:
         return None
@@ -173,8 +213,8 @@ def build_clean_collage(images_list, store, discount):
     if len(valid_imgs) == 1:
         im = valid_imgs[0]
         im.thumbnail((900, 900))
-        canvas = Image.new("RGB", (im.width + 40, im.height + 40), (248, 249, 250))
-        canvas.paste(im, (20, 20))
+        canvas = Image.new("RGB", (im.width + 44, im.height + 44), (241, 244, 249))
+        canvas.paste(im, (22, 22))
         canvas.save(out_path, "JPEG", quality=90)
         return out_path
 
@@ -185,10 +225,10 @@ def build_clean_collage(images_list, store, discount):
     W = cols * cell + (cols + 1) * gap
     H = rows * cell + (rows + 1) * gap + 70
 
-    canvas = Image.new("RGB", (W, H), (245, 247, 250))
+    canvas = Image.new("RGB", (W, H), (235, 240, 247))
     draw = ImageDraw.Draw(canvas)
 
-    draw.rectangle([0, 0, W, 62], fill=(24, 28, 36))
+    draw.rectangle([0, 0, W, 62], fill=(22, 27, 34))
     badge = f"{store.upper()} TOP PICKS" + (f"  |  UPTO {discount}% OFF" if discount >= 50 else "")
     draw.text((24, 22), badge, fill=(255, 255, 255))
 
@@ -198,7 +238,7 @@ def build_clean_collage(images_list, store, discount):
         x = gap + c * (cell + gap)
         y = 62 + gap + r * (cell + gap)
 
-        draw.rounded_rectangle([x, y, x + cell, y + cell], radius=16, fill=(255, 255, 255), outline=(225, 228, 232), width=2)
+        draw.rounded_rectangle([x, y, x + cell, y + cell], radius=16, fill=(241, 244, 249), outline=(215, 222, 232), width=2)
         thumb = im.copy()
         thumb.thumbnail((cell - 28, cell - 28))
         px = x + (cell - thumb.width) // 2
@@ -226,7 +266,6 @@ def extract_price_and_discount(text):
 
 
 def build_human_caption(raw_text, store, discount):
-    """Links ko toote bina clean line-by-line format mein sajana."""
     url_pattern = re.compile(r"(https?://\S+)")
     lines = [l.strip() for l in raw_text.splitlines() if l.strip()]
 
@@ -350,7 +389,6 @@ def scrape_channel(channel_username):
 
 
 async def forward_to_converter(selected_deals, posted, now):
-    """Ek deal bhejne ke baad jab tak @ekconverter9bot reply na de de, tab tak agla nahi bhejega."""
     sent_count = 0
     async with TelegramClient(StringSession(SESSION_STR), API_ID, API_HASH) as client:
         bot_entity = await client.get_entity(CONVERTER_BOT)
@@ -364,13 +402,11 @@ async def forward_to_converter(selected_deals, posted, now):
                     else:
                         await conv.send_message(d["caption"][:950], link_preview=False)
 
-                    img_status = "With Product Card" if card_path else "Clean Text"
-                    print(f"[{idx}/{len(selected_deals)}] Bheja ({img_status} | {d['store']}): Bot ke reply ka intezar hai...", flush=True)
+                    img_status = "With Clean Card" if card_path else "Clean Text"
+                    print(f"[{idx}/{len(selected_deals)}] Bheja ({img_status} | {d['store']}): Bot ke reply ka intezar...", flush=True)
 
-                    # Jab tak converter bot link bana kar reply na de de, yahin rukega
-                    reply = await conv.get_response()
-                    reply_preview = (reply.text or "Media Reply")[:45].replace("\n", " ")
-                    print(f"[{idx}/{len(selected_deals)}] Bot ne reply de diya: {reply_preview}...", flush=True)
+                    await conv.get_response()
+                    print(f"[{idx}/{len(selected_deals)}] Bot ne reply de diya!", flush=True)
 
                 posted[d["product_id"]] = {
                     "price": d["final_price"],
@@ -378,9 +414,9 @@ async def forward_to_converter(selected_deals, posted, now):
                     "time": now.isoformat(),
                 }
                 sent_count += 1
-                await asyncio.sleep(2)  # Reply milne ke baad 2 sec ka safe gap
+                await asyncio.sleep(2)
             except asyncio.TimeoutError:
-                print(f"[{idx}/{len(selected_deals)}] Timeout: @{CONVERTER_BOT} ne 25s mein reply nahi diya, agle par ja rahe hain.", flush=True)
+                print(f"[{idx}/{len(selected_deals)}] Timeout: @{CONVERTER_BOT} ne 25s mein reply nahi diya.", flush=True)
             except Exception as e:
                 print(f"Send error: {e}", flush=True)
             finally:
@@ -404,7 +440,8 @@ def main():
         print("Night mode (11 PM - 5 AM): Band hai.", flush=True)
         return
 
-    posted = load_posted()
+    posted = load_and_cleanup_posted(now)
+
     is_peak_slot = (event_name == "workflow_dispatch") or (hour in [6, 13, 18] and now.minute < 35)
     min_discount = 50 if is_peak_slot else 60
     max_posts = 6 if is_peak_slot else 2
