@@ -12,7 +12,6 @@ BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "@publiclinkmk").strip()
 EARNKARO_RID = "4529567"
 
-# 9 Verified Active Public Telegram Deal Channels
 SOURCE_CHANNELS = [
     "realearnkaro",
     "techtubeofficial",
@@ -51,69 +50,41 @@ def save_posted(data):
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
-def clean_flipkart_url(url):
-    parsed = urllib.parse.urlparse(url)
-    path = parsed.path
-    if "visitretailer" in path.lower() or path in ["", "/"]:
+def build_flipkart_url(raw_link, title):
+    """Agar direct flipkart.com link hai to use saaf karega, warna product ke naam se valid Flipkart URL banayega"""
+    if "flipkart.com" in raw_link and "visitretailer" not in raw_link.lower():
+        parsed = urllib.parse.urlparse(raw_link)
+        if parsed.path and parsed.path != "/":
+            pid = urllib.parse.parse_qs(parsed.query).get("pid", [""])[0]
+            base = f"https://www.flipkart.com{parsed.path}"
+            return f"{base}?pid={pid}" if pid else base
+
+    # Product ke naam se clean search query banayein
+    clean_q = re.sub(r"[^\w\s\-]", " ", title)
+    clean_q = re.sub(r"\b(?:loot|deal|offer|off|upto|flat|rs|mrp|sc|buy|now|flipkart|limited|stock)\b", "", clean_q, flags=re.IGNORECASE)
+    clean_q = " ".join(clean_q.split())[:70].strip()
+    if len(clean_q) < 4:
         return None
-    query_params = urllib.parse.parse_qs(parsed.query)
-    pid = query_params.get("pid", [""])[0]
-    base = f"https://www.flipkart.com{path}"
-    if pid:
-        return f"{base}?pid={pid}"
-    return base
+    encoded_q = urllib.parse.quote_plus(clean_q)
+    return f"https://www.flipkart.com/search?q={encoded_q}"
 
 
-def resolve_flipkart_url(short_url):
-    """US server block se bachkar short link ka asli Flipkart URL nikalta hai"""
-    if "flipkart.com" in short_url:
-        return clean_flipkart_url(short_url)
-
-    # 1. Direct redirect check (HEAD/GET without body)
+def fetch_product_image(title):
+    """Agar post mein photo na ho to Bing/Web se product ki photo nikalta hai"""
     try:
-        resp = requests.get(short_url, headers=HEADERS, allow_redirects=True, timeout=8, stream=True)
-        final_url = resp.url
-        resp.close()
-        if "flipkart.com" in final_url:
-            cleaned = clean_flipkart_url(final_url)
-            if cleaned:
-                return cleaned
-    except Exception:
-        pass
-
-    # 2. Bypass via Jina Reader proxy if direct blocked
-    try:
-        proxy_url = f"https://r.jina.ai/{short_url}"
-        r = requests.get(proxy_url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=12)
+        q = urllib.parse.quote_plus(f"{title[:60]} flipkart")
+        url = f"https://www.bing.com/images/search?q={q}&first=1"
+        r = requests.get(url, headers=HEADERS, timeout=8)
         if r.status_code == 200:
-            matches = re.findall(r"https?://(?:www\.)?flipkart\.com/[^\s\)\"'>]+", r.text)
-            for m in matches:
-                cleaned = clean_flipkart_url(m)
-                if cleaned and ("/p/" in cleaned or "pid=" in cleaned):
-                    return cleaned
-    except Exception:
-        pass
-
-    return None
-
-
-def fetch_flipkart_image(fk_url):
-    """Flipkart block hone par Jina Reader proxy ke zariye product photo nikalta hai"""
-    try:
-        proxy_url = f"https://r.jina.ai/{fk_url}"
-        r = requests.get(proxy_url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=12)
-        if r.status_code == 200:
-            imgs = re.findall(r"https?://rukminim\d*\.flixcart\.com/image/[^\s\)\"'>]+", r.text)
-            for img in imgs:
-                if any(ext in img.lower() for ext in [".jpg", ".jpeg", ".png", ".webp"]):
-                    return img.replace("http://", "https://")
+            matches = re.findall(r'murl&quot;:&quot;(https?://[^&]+?\.(?:jpg|jpeg|png|webp))', r.text)
+            if matches:
+                return matches[0]
     except Exception:
         pass
     return None
 
 
 def make_earnkaro_link(flipkart_url):
-    """Clean ekaro deep-link format (bina platform=web ke, jisse 400 error nahi aata)"""
     encoded_url = urllib.parse.quote(flipkart_url, safe="")
     return f"https://ekaro.in/enkr2020/?url={encoded_url}&ref={EARNKARO_RID}"
 
@@ -158,8 +129,8 @@ def clean_title(text):
         if "master link" in line.lower() or len(line) < 4:
             continue
         clean_lines.append(line)
-    title = " | ".join(clean_lines[:2]) if clean_lines else "Flipkart Loot Deal"
-    return title[:180]
+    title = " | ".join(clean_lines[:2]) if clean_lines else ""
+    return title[:160]
 
 
 def scrape_channel(channel_username):
@@ -188,6 +159,10 @@ def scrape_channel(channel_username):
             if not links:
                 continue
 
+            title = clean_title(raw_text)
+            if not title or len(title) < 6:
+                continue
+
             img_url = None
             photo_wrap = msg.find("a", class_="tgme_widget_message_photo_wrap")
             if photo_wrap and photo_wrap.get("style"):
@@ -196,7 +171,6 @@ def scrape_channel(channel_username):
                     img_url = m.group(1)
 
             disc, deal_price, mrp = extract_discount_and_prices(raw_text)
-            title = clean_title(raw_text)
 
             deals.append({
                 "channel": channel_username,
@@ -277,25 +251,27 @@ def main():
     print(f"Kul {len(all_candidates)} candidate messages mile.", flush=True)
 
     valid_deals = []
-    seen_urls = set()
+    seen_keys = set()
 
     for d in all_candidates:
         if not is_top_deals_slot and d["discount"] < 50:
             continue
 
-        fk_url = resolve_flipkart_url(d["raw_link"])
-        if not fk_url or fk_url in posted or fk_url in seen_urls:
+        dedup_key = re.sub(r"\W+", "", d["title"].lower())[:40]
+        if not dedup_key or dedup_key in posted or dedup_key in seen_keys:
+            continue
+
+        fk_url = build_flipkart_url(d["raw_link"], d["title"])
+        if not fk_url:
             continue
 
         if not d["image"]:
-            d["image"] = fetch_flipkart_image(fk_url)
+            d["image"] = fetch_product_image(d["title"])
 
-        seen_urls.add(fk_url)
+        seen_keys.add(dedup_key)
+        d["dedup_key"] = dedup_key
         d["fk_url"] = fk_url
         valid_deals.append(d)
-
-        if len(valid_deals) >= (6 if is_top_deals_slot else 4):
-            break
 
     valid_deals.sort(key=lambda x: x["discount"], reverse=True)
     limit = 6 if is_top_deals_slot else 4
@@ -305,7 +281,7 @@ def main():
     for d in selected:
         ek_link = make_earnkaro_link(d["fk_url"])
         if send_telegram_deal(d, ek_link):
-            posted[d["fk_url"]] = {
+            posted[d["dedup_key"]] = {
                 "title": d["title"],
                 "time": now.isoformat(),
                 "discount": d["discount"],
