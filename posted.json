@@ -240,9 +240,9 @@
     "time": "2026-12-15T20:13:57.881539+05:30"
   },
   "url_trackingv3.linkredirect.in/visitretailer/2276": {
-    "price": 899,
+    "price": 108,
     "store": "Flipkart",
-    "time": "2026-12-15T20:20:47.646644+05:30"
+    "time": "2026-12-15T21:48:27.608950+05:30"
   },
   "url_www.myntra.com/united-colors-of-benetton": {
     "price": 0,
@@ -293,5 +293,25 @@
     "price": 564,
     "store": "Online",
     "time": "2026-12-15T20:58:26.002372+05:30"
+  },
+  "url_www.myntra.com/over-sized-tshirts": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-15T21:48:27.608950+05:30"
+  },
+  "url_www.myntra.com/story-at-home": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-15T21:48:27.608950+05:30"
+  },
+  "amz_b093z55lpq": {
+    "price": 999,
+    "store": "Amazon",
+    "time": "2026-12-15T21:48:27.608950+05:30"
+  },
+  "url_fkrt.co/0BK7jp": {
+    "price": 108,
+    "store": "Online",
+    "time": "2026-12-15T21:48:27.608950+05:30"
   }
 }
