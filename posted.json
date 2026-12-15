@@ -118,5 +118,35 @@
     "channel": "Shopping_deal_offerss",
     "time": "2026-12-15T19:44:40.850032+05:30",
     "discount": 85
+  },
+  "bulkdealsfk_92314": {
+    "channel": "bulkdealsfk",
+    "time": "2026-12-15T19:50:13.550548+05:30",
+    "discount": 85
+  },
+  "LootDealsOfficial_2168": {
+    "channel": "LootDealsOfficial",
+    "time": "2026-12-15T19:50:13.550548+05:30",
+    "discount": 84
+  },
+  "phone_loot_deals_7722": {
+    "channel": "phone_loot_deals",
+    "time": "2026-12-15T19:50:13.550548+05:30",
+    "discount": 83
+  },
+  "techworldmarathi_952": {
+    "channel": "techworldmarathi",
+    "time": "2026-12-15T19:50:13.550548+05:30",
+    "discount": 82
+  },
+  "DealsMagnet_276410": {
+    "channel": "DealsMagnet",
+    "time": "2026-12-15T19:50:13.550548+05:30",
+    "discount": 81
+  },
+  "realearnkaro_46414": {
+    "channel": "realearnkaro",
+    "time": "2026-12-15T19:50:13.550548+05:30",
+    "discount": 80
   }
 }
