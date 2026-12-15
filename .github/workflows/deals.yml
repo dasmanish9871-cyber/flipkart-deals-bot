@@ -1,12 +1,12 @@
 name: Flipkart EarnKaro Auto Bot
 
 on:
-  schedule:
-    # IST 5:00 AM se 10:30 PM tak har 30 minute (UTC 23:30 se 17:00)
-    - cron: '30 23 * * *'
-    - cron: '0,30 0-16 * * *'
-    - cron: '0 17 * * *'
   workflow_dispatch:
+    inputs:
+      manual_override:
+        description: 'Manual run (rat ko bhi chalane ke liye true likhein)'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -33,6 +33,7 @@ jobs:
           TG_API_ID: ${{ secrets.TG_API_ID }}
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
           TG_SESSION: ${{ secrets.TG_SESSION }}
+          MANUAL_OVERRIDE: ${{ inputs.manual_override }}
         run: |
           python bot.py
 
