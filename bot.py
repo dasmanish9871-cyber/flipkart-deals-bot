@@ -2,6 +2,7 @@ import os
 import re
 import io
 import json
+import time
 import asyncio
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlparse, parse_qs
@@ -17,6 +18,7 @@ API_HASH = os.environ.get("TG_API_HASH", "").strip()
 SESSION_STR = os.environ.get("TG_SESSION", "").strip()
 CONVERTER_BOT = "ekconverter9bot"
 
+# कुल 18 सक्रिय डील चैनल (12 पुराने + 6 नए बैकअप/लूट चैनल)
 SOURCE_CHANNELS = [
     "realearnkaro",
     "techtubeofficial",
@@ -30,6 +32,12 @@ SOURCE_CHANNELS = [
     "TrickXpert",
     "DesiDime",
     "indiadesire",
+    "DealsOfTheDayIndia",
+    "Flipkart_Amazon_Loot_Deals",
+    "lootdealsapp",
+    "CrazyHiddenDeals",
+    "ShoppingSecretDeals",
+    "OnlineLootDealsIndia",
 ]
 
 DB_FILE = "posted.json"
@@ -55,8 +63,20 @@ def get_next_peak_label_hindi(hour):
         return "कल सुबह 6:00 AM (रात 11:00 PM से सुबह 5:00 AM तक बंद रहेगा)"
 
 
+def fetch_with_retry(url, timeout=10, allow_redirects=True, retries=2):
+    """नेटवर्क रुकावट होने पर 2 बार दोबारा कोशिश करना।"""
+    for attempt in range(retries + 1):
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=timeout, allow_redirects=allow_redirects)
+            return resp
+        except Exception:
+            if attempt < retries:
+                time.sleep(1.5)
+    return None
+
+
 def load_and_cleanup_posted(now):
-    """posted.json load karein aur 30 din se purane records auto-delete karein."""
+    """posted.json लोड करें और 30 दिन से पुराने रिकॉर्ड अपने आप हटाएं।"""
     data = {}
     if os.path.exists(DB_FILE):
         try:
@@ -142,7 +162,7 @@ def is_brand_logo_image(img_url, pil_img):
 
 
 def remove_white_bg_clean(pil_img):
-    """Safed background hata kar soft-gray studio card par product cutout lagana."""
+    """सफ़ेद बैकग्राउंड हटा कर हल्के ग्रे स्टूडियो कार्ड पर प्रोडक्ट लगाना।"""
     rgba = pil_img.convert("RGBA")
     datas = rgba.getdata()
     new_data = []
@@ -161,14 +181,14 @@ def remove_white_bg_clean(pil_img):
 def fetch_valid_product_image(img_url):
     if not img_url:
         return None
-    try:
-        r = requests.get(img_url, headers=HEADERS, timeout=8)
-        if r.status_code == 200 and len(r.content) > 2500:
+    r = fetch_with_retry(img_url, timeout=8, retries=1)
+    if r and r.status_code == 200 and len(r.content) > 2500:
+        try:
             im = Image.open(io.BytesIO(r.content))
             if not is_brand_logo_image(img_url, im):
                 return remove_white_bg_clean(im)
-    except Exception:
-        pass
+        except Exception:
+            pass
     return None
 
 
@@ -180,8 +200,12 @@ def inspect_product_link(short_url):
         "page_image": None,
         "store": "Online",
     }
+    resp = fetch_with_retry(short_url, timeout=8, allow_redirects=True, retries=1)
+    if not resp:
+        info["product_id"] = extract_product_id(short_url)
+        return info
+
     try:
-        resp = requests.get(short_url, headers=HEADERS, timeout=8, allow_redirects=True)
         final_url = resp.url
         info["final_url"] = final_url
         info["product_id"] = extract_product_id(final_url)
@@ -356,10 +380,11 @@ def build_human_caption(raw_text, store, discount):
 def scrape_channel(channel_username):
     url = f"https://t.me/s/{channel_username}"
     deals = []
+    resp = fetch_with_retry(url, timeout=10, retries=2)
+    if not resp or resp.status_code != 200:
+        return deals, False
+
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=10)
-        if resp.status_code != 200:
-            return deals
         soup = BeautifulSoup(resp.text, "html.parser")
         messages = soup.find_all("div", class_="tgme_widget_message_wrap")[-10:]
 
@@ -402,29 +427,41 @@ def scrape_channel(channel_username):
             })
     except Exception as e:
         print(f"Channel error ({channel_username}): {e}", flush=True)
-    return deals
+    return deals, True
 
 
-async def forward_to_converter(selected_deals, posted, now, send_status_report):
+async def forward_to_converter(selected_deals, posted, now, send_status_report, failed_channels):
     sent_count = 0
     async with TelegramClient(StringSession(SESSION_STR), API_ID, API_HASH) as client:
         bot_entity = await client.get_entity(CONVERTER_BOT)
 
         for idx, d in enumerate(selected_deals, start=1):
             card_path = d["card_path"]
-            try:
-                async with client.conversation(bot_entity, timeout=25) as conv:
-                    if card_path and os.path.exists(card_path):
-                        await conv.send_file(card_path, caption=d["caption"][:950])
-                    else:
-                        await conv.send_message(d["caption"][:950], link_preview=False)
+            converted = False
 
-                    img_status = "With Clean Card" if card_path else "Clean Text"
-                    print(f"[{idx}/{len(selected_deals)}] Bheja ({img_status} | {d['store']}): Bot ke reply ka intezar...", flush=True)
+            for attempt in range(1, 3):
+                try:
+                    async with client.conversation(bot_entity, timeout=35) as conv:
+                        if card_path and os.path.exists(card_path):
+                            await conv.send_file(card_path, caption=d["caption"][:950])
+                        else:
+                            await conv.send_message(d["caption"][:950], link_preview=False)
 
-                    await conv.get_response()
-                    print(f"[{idx}/{len(selected_deals)}] Bot ne reply de diya!", flush=True)
+                        img_status = "With Clean Card" if card_path else "Clean Text"
+                        print(f"[{idx}/{len(selected_deals)}] Try {attempt} ({img_status} | {d['store']}): Bot ke reply ka intezar...", flush=True)
 
+                        await conv.get_response()
+                        print(f"[{idx}/{len(selected_deals)}] Bot ne reply de diya!", flush=True)
+                        converted = True
+                        break
+                except asyncio.TimeoutError:
+                    print(f"[{idx}/{len(selected_deals)}] Timeout (35s) on try {attempt}.", flush=True)
+                    await asyncio.sleep(3)
+                except Exception as e:
+                    print(f"Send error: {e}", flush=True)
+                    break
+
+            if converted:
                 posted[d["product_id"]] = {
                     "price": d["final_price"],
                     "store": d["store"],
@@ -432,23 +469,28 @@ async def forward_to_converter(selected_deals, posted, now, send_status_report):
                 }
                 sent_count += 1
                 await asyncio.sleep(2)
-            except asyncio.TimeoutError:
-                print(f"[{idx}/{len(selected_deals)}] Timeout: @{CONVERTER_BOT} ne 25s mein reply nahi diya.", flush=True)
-            except Exception as e:
-                print(f"Send error: {e}", flush=True)
-            finally:
-                if card_path and os.path.exists(card_path):
-                    os.remove(card_path)
+
+            if card_path and os.path.exists(card_path):
+                os.remove(card_path)
 
         # Saved Messages में पूरी तरह हिंदी में समय और रिपोर्ट भेजना
         if send_status_report:
             next_peak = get_next_peak_label_hindi(now.hour)
+            total_ch = len(SOURCE_CHANNELS)
+            active_ch = total_ch - len(failed_channels)
+            health_note = (
+                f"\n⚠️ बंद/धीमे चैनल ({len(failed_channels)}): {', '.join(failed_channels)}"
+                if failed_channels
+                else f"\n🟢 सभी {total_ch} सोर्स चैनल सही चल रहे हैं"
+            )
             report_msg = (
                 f"🤖 **डील्स बॉट ऑटो-रिपोर्ट**\n"
                 f"🕒 चलने का समय: {now.strftime('%d %b, %I:%M %p')}\n"
                 f"✅ इस बार भेजी गई डील्स: **{sent_count}**\n"
                 f"📦 कुल सेव किए गए प्रोडक्ट्स: **{len(posted)}**\n"
-                f"⏭️ अगला मुख्य (Peak) समय: **{next_peak}**\n"
+                f"📡 सक्रिय चैनल: **{active_ch}/{total_ch}**\n"
+                f"⏭️ अगला मुख्य (Peak) समय: **{next_peak}**"
+                f"{health_note}\n"
                 f"_(बाकी समय हर 30 मिनट में सुबह 5:00 AM से रात 10:30 PM तक अपने आप चलता रहेगा)_"
             )
             try:
@@ -466,22 +508,27 @@ def main():
 
     now = get_ist_now()
     hour = now.hour
-    event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+    manual_override = os.environ.get("MANUAL_OVERRIDE", "false").strip().lower() == "true"
     print(f"Bot chalu hua (IST): {now.strftime('%Y-%m-%d %H:%M:%S')}", flush=True)
 
-    if event_name != "workflow_dispatch" and (hour >= 23 or hour < 5):
+    # रात 11:00 PM से सुबह 4:59 AM तक cron-job.org या शेड्यूल ट्रिगर पर पूरी तरह बंद रहेगा
+    if not manual_override and (hour >= 23 or hour < 5):
         print("Night mode (11 PM - 5 AM): Band hai.", flush=True)
         return
 
     posted = load_and_cleanup_posted(now)
 
-    is_peak_slot = (event_name == "workflow_dispatch") or (hour in [6, 13, 18] and now.minute < 45)
+    is_peak_slot = manual_override or (hour in [6, 13, 18] and now.minute < 35)
     min_discount = 50 if is_peak_slot else 60
     max_posts = 6 if is_peak_slot else 2
 
     all_candidates = []
+    failed_channels = []
     for ch in SOURCE_CHANNELS:
-        all_candidates.extend(scrape_channel(ch))
+        ch_deals, ok = scrape_channel(ch)
+        if not ok:
+            failed_channels.append(ch)
+        all_candidates.extend(ch_deals)
 
     all_candidates.sort(key=lambda x: x["discount"], reverse=True)
 
@@ -522,28 +569,4 @@ def main():
             for extra_link in item["links"][1:4]:
                 if len(pil_images) >= 4:
                     break
-                ext_info = inspect_product_link(extra_link)
-                if ext_info["page_image"]:
-                    im = fetch_valid_product_image(ext_info["page_image"])
-                    if im:
-                        pil_images.append(im)
-
-        card_path = build_clean_collage(pil_images, primary_info["store"], item["discount"])
-        caption = build_human_caption(item["raw_text"], primary_info["store"], item["discount"])
-
-        seen_ids_this_run.add(pid)
-        verified_deals.append({
-            "product_id": pid,
-            "final_price": current_price,
-            "store": primary_info["store"],
-            "card_path": card_path,
-            "caption": caption,
-        })
-
-    sent_count = asyncio.run(forward_to_converter(verified_deals, posted, now, is_peak_slot))
-    save_posted(posted)
-    print(f"Kaam poora! Kul {sent_count} unique deals bheji gayin.", flush=True)
-
-
-if __name__ == "__main__":
-    main()
+                ext_i
