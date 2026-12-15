@@ -1,11 +1,13 @@
 import os
 import re
+import io
 import json
 import asyncio
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlparse, parse_qs
 import requests
 from bs4 import BeautifulSoup
+from PIL import Image, ImageDraw, ImageFont, ImageStat
 from telethon import TelegramClient
 from telethon.sessions import StringSession
 
@@ -58,51 +60,70 @@ def save_posted(data):
 
 
 def extract_product_id(final_url):
-    """Asli product URL se unique Product ID nikalna."""
     u = final_url.lower()
     m_amz = re.search(r"/(?:dp|gp/product)/([a-z0-9]{10})", u)
     if m_amz:
-        return f"amz_{m_amz.group(1)}", True
+        return f"amz_{m_amz.group(1)}"
 
     parsed = urlparse(final_url)
     qs = parse_qs(parsed.query)
     if "pid" in qs and qs["pid"]:
-        return f"fk_{qs['pid'][0].lower()}", True
+        return f"fk_{qs['pid'][0].lower()}"
     m_fk = re.search(r"/p/(itm[a-z0-9]+)", u)
     if m_fk:
-        return f"fk_{m_fk.group(1)}", True
+        return f"fk_{m_fk.group(1)}"
 
     m_myn = re.search(r"/(\d{6,12})/buy", u)
     if m_myn:
-        return f"myn_{m_myn.group(1)}", True
+        return f"myn_{m_myn.group(1)}"
 
     clean_path = f"{parsed.netloc}{parsed.path}".rstrip("/")
-    return f"url_{clean_path[:80]}", False
+    return f"url_{clean_path[:80]}"
 
 
-def is_valid_product_image(img_url):
-    """Generic brand logo (Myntra/Amazon/Flipkart logo) ko filter karna."""
-    if not img_url or not img_url.startswith("http"):
-        return False
-    low = img_url.lower()
+def is_brand_logo_image(img_url, pil_img):
+    """Myntra, Amazon, Flipkart ke default brand logos ko pehchan kar reject karna."""
+    low_u = img_url.lower()
     bad_keywords = [
-        "logo", "icon", "placeholder", "linkredirect", "og-image", "og_image",
-        "share", "default", "myntra.com/assets", "amazon-og", "flipkart-og",
-        "promos", "banner", "social"
+        "logo", "icon", "placeholder", "linkredirect", "myntra-logo",
+        "amazon_logo", "flipkart-logo", "default", "share-image", "og_image",
+        "static-assets", "promotional", "banner-default"
     ]
-    if any(b in low for b in bad_keywords):
-        return False
-    # Asli product images aam taur par CDN paths (m.media-amazon, rukminim, assets.myntassets) par hoti hain
-    good_cdns = ["media-amazon.com/images/i/", "rukminim", "myntassets.com/", "telesco.pe/file/"]
-    return any(c in low for c in good_cdns)
+    if any(k in low_u for k in bad_keywords):
+        return True
+
+    w, h = pil_img.size
+    if w < 180 or h < 180:
+        return True
+
+    # Agar image ke 88%+ pixels bilkul ek hi plain color (jaise pure white logo banner) hain
+    rgb = pil_img.convert("RGB").resize((60, 60))
+    pixels = list(rgb.getdata())
+    white_or_flat = sum(1 for r, g, b in pixels if (r > 242 and g > 242 and b > 242))
+    if (white_or_flat / len(pixels)) > 0.86:
+        return True
+
+    return False
+
+
+def fetch_valid_product_image(img_url):
+    if not img_url:
+        return None
+    try:
+        r = requests.get(img_url, headers=HEADERS, timeout=8)
+        if r.status_code == 200 and len(r.content) > 2500:
+            im = Image.open(io.BytesIO(r.content))
+            if not is_brand_logo_image(img_url, im):
+                return im.convert("RGB")
+    except Exception:
+        pass
+    return None
 
 
 def inspect_product_link(short_url):
-    """Link ke andar jakar asli URL, Product ID, price aur sirf asli product photo nikalna."""
     info = {
         "final_url": short_url,
         "product_id": None,
-        "is_single_product": False,
         "page_price": None,
         "page_image": None,
         "store": "Online",
@@ -111,9 +132,7 @@ def inspect_product_link(short_url):
         resp = requests.get(short_url, headers=HEADERS, timeout=8, allow_redirects=True)
         final_url = resp.url
         info["final_url"] = final_url
-        pid, is_single = extract_product_id(final_url)
-        info["product_id"] = pid
-        info["is_single_product"] = is_single
+        info["product_id"] = extract_product_id(final_url)
 
         low_u = final_url.lower()
         if "amazon." in low_u:
@@ -123,13 +142,14 @@ def inspect_product_link(short_url):
         elif "myntra." in low_u:
             info["store"] = "Myntra"
 
-        # Sirf single product page se hi og:image uthayein (collection pages se brand logo aata hai)
-        if is_single and resp.status_code == 200 and len(resp.text) > 1000:
+        # Sirf asli product pages se image uthayein, category/search pages se nahi
+        is_product_page = any(x in low_u for x in ["/dp/", "/gp/product/", "/p/itm", "pid=", "/buy"])
+        if resp.status_code == 200 and len(resp.text) > 1000 and is_product_page:
             soup = BeautifulSoup(resp.text, "html.parser")
             og_img = soup.find("meta", property="og:image") or soup.find("meta", attrs={"name": "twitter:image"})
             if og_img and og_img.get("content"):
                 cand = og_img["content"].strip()
-                if is_valid_product_image(cand):
+                if cand.startswith("http"):
                     info["page_image"] = cand
 
             price_meta = soup.find("meta", property="product:price:amount") or soup.find("meta", property="og:price:amount")
@@ -139,11 +159,60 @@ def inspect_product_link(short_url):
                 except Exception:
                     pass
     except Exception:
-        pid, is_single = extract_product_id(short_url)
-        info["product_id"] = pid
-        info["is_single_product"] = is_single
+        info["product_id"] = extract_product_id(short_url)
 
     return info
+
+
+def build_clean_collage(images_list, store, discount):
+    """1 ya 2-4 product photos ko ek clean, modern poster card mein jodna."""
+    valid_imgs = [im for im in images_list if im is not None][:4]
+    if not valid_imgs:
+        return None
+
+    out_path = "temp_deal_card.jpg"
+
+    # Agar sirf 1 valid product photo hai to clean border card banayein
+    if len(valid_imgs) == 1:
+        im = valid_imgs[0]
+        im.thumbnail((900, 900))
+        canvas = Image.new("RGB", (im.width + 40, im.height + 40), (248, 249, 250))
+        canvas.paste(im, (20, 20))
+        canvas.save(out_path, "JPEG", quality=90)
+        return out_path
+
+    # 2 se 4 products hain to saaf Grid Collage banayein
+    cell = 440
+    gap = 18
+    cols = 2
+    rows = 1 if len(valid_imgs) == 2 else 2
+    W = cols * cell + (cols + 1) * gap
+    H = rows * cell + (rows + 1) * gap + 70
+
+    canvas = Image.new("RGB", (W, H), (245, 247, 250))
+    draw = ImageDraw.Draw(canvas)
+
+    # Top clean strip
+    draw.rectangle([0, 0, W, 62], fill=(24, 28, 36))
+    badge = f"{store.upper()} TOP PICKS" + (f"  |  UPTO {discount}% OFF" if discount >= 50 else "")
+    draw.text((24, 22), badge, fill=(255, 255, 255))
+
+    for idx, im in enumerate(valid_imgs):
+        r = idx // cols
+        c = idx % cols
+        x = gap + c * (cell + gap)
+        y = 62 + gap + r * (cell + gap)
+
+        # White card frame
+        draw.rounded_rectangle([x, y, x + cell, y + cell], radius=16, fill=(255, 255, 255), outline=(225, 228, 232), width=2)
+        thumb = im.copy()
+        thumb.thumbnail((cell - 28, cell - 28))
+        px = x + (cell - thumb.width) // 2
+        py = y + (cell - thumb.height) // 2
+        canvas.paste(thumb, (px, py))
+
+    canvas.save(out_path, "JPEG", quality=90)
+    return out_path
 
 
 def extract_price_and_discount(text):
@@ -163,7 +232,7 @@ def extract_price_and_discount(text):
 
 
 def build_human_caption(raw_text, store, discount):
-    """Links ko alag clean line par rakhna taaki mobile par link beech se na toote."""
+    """Links ko toote bina clean line-by-line format mein sajana."""
     url_pattern = re.compile(r"(https?://\S+)")
     lines = [l.strip() for l in raw_text.splitlines() if l.strip()]
 
@@ -192,14 +261,14 @@ def build_human_caption(raw_text, store, discount):
         curr = cleaned[i]
         nxt = cleaned[i + 1] if i + 1 < len(cleaned) else ""
 
-        # Case 1: Label ek line mein aur Link agali line mein
+        # Case 1: Label ek line mein, link agali line mein — dono ko alag clean line rakhein
         if not url_pattern.search(curr) and url_pattern.match(nxt) and len(curr) <= 35:
-            lbl = curr.rstrip(":- ").strip()
-            body.append(f"• {lbl}\n👉 {nxt}")
+            label = curr.rstrip(":- ").strip()
+            body.append(f"\n▪ {label}\n{nxt}")
             i += 2
             continue
 
-        # Case 2: Ek hi line mein Label + Link dono (unhe 2 clean lines mein todein taaki URL wrap na ho)
+        # Case 2: Ek hi line mein label + URL hai -> Label upar, URL neeche (taaki URL beech se na toote)
         if url_pattern.search(curr):
             parts = url_pattern.split(curr)
             for p in parts:
@@ -207,11 +276,11 @@ def build_human_caption(raw_text, store, discount):
                 if not p:
                     continue
                 if url_pattern.match(p):
-                    body.append(f"👉 {p}")
+                    body.append(f"👇 {p}")
                 else:
                     lbl = p.rstrip(":- ").strip()
                     if lbl:
-                        body.append(f"• {lbl}")
+                        body.append(f"\n▪ {lbl}")
             i += 1
             continue
 
@@ -232,23 +301,8 @@ def build_human_caption(raw_text, store, discount):
         head = f"🔥 {store} Loot Deal" + (f" ({discount}% Off)" if discount >= 50 else "")
         tail = "Limited stock offer — zaroorat ho to check karein."
 
-    return f"{head}\n\n" + "\n".join(body) + f"\n\n💡 {tail}"
-
-
-def download_image(img_url):
-    if not img_url:
-        return None
-    try:
-        r = requests.get(img_url, headers=HEADERS, timeout=8)
-        # 5 KB se chhoti file aksar icon/placeholder hoti hai, use ignore karein
-        if r.status_code == 200 and len(r.content) > 5000:
-            path = "temp_deal.jpg"
-            with open(path, "wb") as f:
-                f.write(r.content)
-            return path
-    except Exception:
-        pass
-    return None
+    formatted_body = "\n".join(body).strip()
+    return f"{head}\n\n{formatted_body}\n\n💡 {tail}"
 
 
 def scrape_channel(channel_username):
@@ -278,26 +332,25 @@ def scrape_channel(channel_username):
                 ]):
                     links.append(href)
 
-            # 4 se zyada links wali badi category lists ko skip karein taaki single product deals aayein
-            if not links or len(links) > 4:
+            if not links:
                 continue
 
-            tg_img = None
-            photo_wrap = msg.find("a", class_="tgme_widget_message_photo_wrap")
-            if photo_wrap and photo_wrap.get("style"):
-                m = re.search(r"url\(['\"]?(https?://[^'\")]+)['\"]?\)", photo_wrap["style"])
-                if m and is_valid_product_image(m.group(1)):
-                    tg_img = m.group(1)
+            tg_imgs = []
+            for pw in msg.find_all("a", class_="tgme_widget_message_photo_wrap"):
+                if pw.get("style"):
+                    m = re.search(r"url\(['\"]?(https?://[^'\")]+)['\"]?\)", pw["style"])
+                    if m:
+                        tg_imgs.append(m.group(1))
 
             text_price, disc = extract_price_and_discount(raw_text)
 
             deals.append({
                 "channel": channel_username,
                 "raw_text": raw_text,
-                "first_link": links[0],
+                "links": links[:4],
                 "text_price": text_price,
                 "discount": disc,
-                "tg_image": tg_img,
+                "tg_images": tg_imgs[:4],
             })
     except Exception as e:
         print(f"Channel error ({channel_username}): {e}", flush=True)
@@ -310,10 +363,10 @@ async def forward_to_converter(selected_deals, posted, now):
         bot_entity = await client.get_entity(CONVERTER_BOT)
 
         for d in selected_deals:
-            local_img = download_image(d["final_image"])
+            card_path = d["card_path"]
             try:
-                if local_img and os.path.exists(local_img):
-                    await client.send_file(bot_entity, file=local_img, caption=d["caption"][:950])
+                if card_path and os.path.exists(card_path):
+                    await client.send_file(bot_entity, file=card_path, caption=d["caption"][:950])
                 else:
                     await client.send_message(bot_entity, d["caption"][:950], link_preview=False)
 
@@ -323,13 +376,14 @@ async def forward_to_converter(selected_deals, posted, now):
                     "time": now.isoformat(),
                 }
                 sent_count += 1
-                print(f"Sent ({d['store']} | Photo: {bool(local_img)} | ₹{d['final_price']}): {d['caption'][:35].replace(chr(10), ' ')}...", flush=True)
+                img_status = "With Product Card" if card_path else "Clean Text (No Logo)"
+                print(f"Sent ({img_status} | {d['store']} | {d['product_id']}): {d['caption'][:35].replace(chr(10), ' ')}...", flush=True)
                 await asyncio.sleep(5)
             except Exception as e:
                 print(f"Send error: {e}", flush=True)
             finally:
-                if local_img and os.path.exists(local_img):
-                    os.remove(local_img)
+                if card_path and os.path.exists(card_path):
+                    os.remove(card_path)
 
     return sent_count
 
@@ -357,8 +411,7 @@ def main():
     for ch in SOURCE_CHANNELS:
         all_candidates.extend(scrape_channel(ch))
 
-    # Jin deals mein photo hai aur discount zyada hai unhe priority dein
-    all_candidates.sort(key=lambda x: (bool(x["tg_image"]), x["discount"]), reverse=True)
+    all_candidates.sort(key=lambda x: x["discount"], reverse=True)
 
     verified_deals = []
     seen_ids_this_run = set()
@@ -369,30 +422,52 @@ def main():
         if item["discount"] < min_discount:
             continue
 
-        link_data = inspect_product_link(item["first_link"])
-        pid = link_data["product_id"]
+        # Pehle link se Product ID aur Store check karein
+        primary_info = inspect_product_link(item["links"][0])
+        pid = primary_info["product_id"]
         if not pid or pid in seen_ids_this_run:
             continue
 
-        current_price = link_data["page_price"] or item["text_price"] or 0
+        current_price = primary_info["page_price"] or item["text_price"] or 0
 
         if pid in posted and isinstance(posted[pid], dict):
             old_price = posted[pid].get("price", 0)
             if old_price and current_price and current_price <= (old_price * 0.5):
-                print(f"Big Price Drop! {pid}: ₹{old_price} -> ₹{current_price}", flush=True)
+                print(f"Big Price Drop! {pid}: Purana ₹{old_price} -> Naya ₹{current_price}", flush=True)
             else:
                 continue
 
-        final_img = item["tg_image"] or link_data["page_image"]
-        store = link_data["store"]
-        caption = build_human_caption(item["raw_text"], store, item["discount"])
+        # Sabhi valid product photos ikattha karein (logos ko filter karke)
+        pil_images = []
+        for u in item["tg_images"]:
+            im = fetch_valid_product_image(u)
+            if im:
+                pil_images.append(im)
+
+        if not pil_images:
+            if primary_info["page_image"]:
+                im = fetch_valid_product_image(primary_info["page_image"])
+                if im:
+                    pil_images.append(im)
+            # Agar multiple product links hain to unki bhi real photos lein
+            for extra_link in item["links"][1:4]:
+                if len(pil_images) >= 4:
+                    break
+                ext_info = inspect_product_link(extra_link)
+                if ext_info["page_image"]:
+                    im = fetch_valid_product_image(ext_info["page_image"])
+                    if im:
+                        pil_images.append(im)
+
+        card_path = build_clean_collage(pil_images, primary_info["store"], item["discount"])
+        caption = build_human_caption(item["raw_text"], primary_info["store"], item["discount"])
 
         seen_ids_this_run.add(pid)
         verified_deals.append({
             "product_id": pid,
             "final_price": current_price,
-            "store": store,
-            "final_image": final_img,
+            "store": primary_info["store"],
+            "card_path": card_path,
             "caption": caption,
         })
 
