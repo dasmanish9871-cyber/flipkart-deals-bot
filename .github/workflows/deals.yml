@@ -1,0 +1,42 @@
+name: Flipkart EarnKaro Auto Bot
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-deals-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Code download karein
+        uses: actions/checkout@v4
+
+      - name: Python setup karein
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Zaroori libraries install karein
+        run: pip install -r requirements.txt
+
+      - name: Bot chalayein
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EARNKARO_COOKIE: ${{ secrets.EARNKARO_COOKIE }}
+        run: python bot.py
+
+      - name: Posted history save karein
+        run: |
+          git config --local user.email "bot@github.com"
+          git config --local user.name "Deals Bot"
+          git add posted.json || true
+          git diff --staged --quiet || git commit -m "Update posted deals"
+          git push
+          
