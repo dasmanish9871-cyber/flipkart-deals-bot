@@ -533,5 +533,35 @@
     "price": 0,
     "store": "Amazon",
     "time": "2026-12-16T13:01:00.993471+05:30"
+  },
+  "url_fkrt.to/4H7mrPCc": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-16T13:31:18.926182+05:30"
+  },
+  "url_fkrt.to/fZ9L7KkH": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-16T13:31:18.926182+05:30"
+  },
+  "url_fkrt.to/TrK58KBV": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-16T13:31:18.926182+05:30"
+  },
+  "url_www.myntra.com/bewakoof": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-16T13:31:18.926182+05:30"
+  },
+  "url_fkrt.co/SHQprZ": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-16T13:31:18.926182+05:30"
+  },
+  "url_fkrt.co/vTO9Aq": {
+    "price": 364,
+    "store": "Online",
+    "time": "2026-12-16T13:31:18.926182+05:30"
   }
 }
