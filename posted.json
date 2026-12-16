@@ -493,5 +493,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-16T12:01:00.366591+05:30"
+  },
+  "url_www.amazon.in/h/rewards/dp/amzn1.rewards.rewardAd.5ACMFPR64VAYW": {
+    "price": 100,
+    "store": "Online",
+    "time": "2026-12-16T12:31:17.486109+05:30"
+  },
+  "url_www.myntra.com/invictus%2Bshirts%2Bmen": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-16T12:31:17.486109+05:30"
   }
 }
