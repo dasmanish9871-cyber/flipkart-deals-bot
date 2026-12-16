@@ -668,5 +668,15 @@
     "price": 2220,
     "store": "Online",
     "time": "2026-12-16T19:31:23.009347+05:30"
+  },
+  "url_trackingv3.linkredirect.in/visitretailer/2583": {
+    "price": 500,
+    "store": "Online",
+    "time": "2026-12-16T20:01:32.517098+05:30"
+  },
+  "url_www.myntra.com/myntra-fashion-store": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-16T20:01:32.517098+05:30"
   }
 }
