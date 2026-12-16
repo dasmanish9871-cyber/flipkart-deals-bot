@@ -678,5 +678,15 @@
     "price": 0,
     "store": "Myntra",
     "time": "2026-12-16T20:01:32.517098+05:30"
+  },
+  "amz_b0hkcx2421": {
+    "price": 500,
+    "store": "Amazon",
+    "time": "2026-12-16T20:31:19.962989+05:30"
+  },
+  "url_fkrt.to/gX5wQjHF": {
+    "price": 2502,
+    "store": "Online",
+    "time": "2026-12-16T20:31:19.962989+05:30"
   }
 }
