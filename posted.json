@@ -593,5 +593,15 @@
     "price": 0,
     "store": "Myntra",
     "time": "2026-12-16T15:01:04.059056+05:30"
+  },
+  "url_www.myntra.com/mufti": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-16T15:31:19.704326+05:30"
+  },
+  "url_fkrt.to/T9k7VLy3": {
+    "price": 699,
+    "store": "Online",
+    "time": "2026-12-16T15:31:19.704326+05:30"
   }
 }
