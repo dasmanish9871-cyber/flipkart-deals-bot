@@ -618,5 +618,25 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-16T17:31:20.251888+05:30"
+  },
+  "url_www.myntra.com/thermol-set": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-16T18:01:03.383454+05:30"
+  },
+  "amz_b0dtj9jmn8": {
+    "price": 1535,
+    "store": "Amazon",
+    "time": "2026-12-16T18:01:03.383454+05:30"
+  },
+  "amz_b0d96hmlyx": {
+    "price": 0,
+    "store": "Amazon",
+    "time": "2026-12-16T18:01:03.383454+05:30"
+  },
+  "url_trackingv3.linkredirect.in/visitretailer/3192": {
+    "price": 674,
+    "store": "Online",
+    "time": "2026-12-16T18:01:03.383454+05:30"
   }
 }
