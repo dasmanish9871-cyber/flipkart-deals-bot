@@ -573,5 +573,15 @@
     "price": 1299,
     "store": "Online",
     "time": "2026-12-16T14:01:13.859209+05:30"
+  },
+  "url_www.myntra.com/the-sack-co-handbags": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-16T14:31:16.788980+05:30"
+  },
+  "url_www.myntra.com/37809274": {
+    "price": 539,
+    "store": "Myntra",
+    "time": "2026-12-16T14:31:16.788980+05:30"
   }
 }
