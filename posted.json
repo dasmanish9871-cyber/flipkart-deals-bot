@@ -698,5 +698,15 @@
     "price": 1099,
     "store": "Amazon",
     "time": "2026-12-16T21:31:18.330056+05:30"
+  },
+  "url_fkrt.to/2Lm4ZfN3": {
+    "price": 220,
+    "store": "Online",
+    "time": "2026-12-16T22:01:10.757511+05:30"
+  },
+  "url_www.myntra.com/levis": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-16T22:01:10.757511+05:30"
   }
 }
