@@ -433,5 +433,10 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-16T07:01:07.017511+05:30"
+  },
+  "url_www.myntra.com/Sojanya": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-16T08:01:00.318233+05:30"
   }
 }
