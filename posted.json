@@ -463,5 +463,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-16T10:31:23.106433+05:30"
+  },
+  "amz_b0fmydtmpr": {
+    "price": 560,
+    "store": "Amazon",
+    "time": "2026-12-16T11:01:01.893775+05:30"
+  },
+  "url_www.myntra.com/shirts": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-16T11:01:01.893775+05:30"
   }
 }
