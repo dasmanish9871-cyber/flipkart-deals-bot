@@ -503,5 +503,35 @@
     "price": 0,
     "store": "Myntra",
     "time": "2026-12-16T12:31:17.486109+05:30"
+  },
+  "url_www.myntra.com/men-casual-shirts": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-16T13:01:00.993471+05:30"
+  },
+  "url_www.myntra.com/hrx-footwear": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-16T13:01:00.993471+05:30"
+  },
+  "url_fkrt.to/q8qYjK1A": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-16T13:01:00.993471+05:30"
+  },
+  "amz_b0chbhpf22": {
+    "price": 13290,
+    "store": "Amazon",
+    "time": "2026-12-16T13:01:00.993471+05:30"
+  },
+  "amz_b0g1mqhqny": {
+    "price": 0,
+    "store": "Amazon",
+    "time": "2026-12-16T13:01:00.993471+05:30"
+  },
+  "amz_b0bcvqvldv": {
+    "price": 0,
+    "store": "Amazon",
+    "time": "2026-12-16T13:01:00.993471+05:30"
   }
 }
