@@ -878,5 +878,25 @@
     "price": 190,
     "store": "Amazon",
     "time": "2026-12-17T13:01:01.377652+05:30"
+  },
+  "url_fkrt.to/J2A1VNdD": {
+    "price": 1000,
+    "store": "Online",
+    "time": "2026-12-17T13:31:15.553015+05:30"
+  },
+  "amz_b0ghm1bbf3": {
+    "price": 5625,
+    "store": "Amazon",
+    "time": "2026-12-17T13:31:15.553015+05:30"
+  },
+  "url_amzn-to.co/Ql4LHg": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-17T13:31:15.553015+05:30"
+  },
+  "url_fkrt.to/x58R7Nz5": {
+    "price": 2668,
+    "store": "Online",
+    "time": "2026-12-17T13:31:15.553015+05:30"
   }
 }
