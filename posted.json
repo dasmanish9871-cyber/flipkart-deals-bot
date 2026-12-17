@@ -773,5 +773,15 @@
     "price": 0,
     "store": "Myntra",
     "time": "2026-12-17T07:01:03.674272+05:30"
+  },
+  "url_www.myntra.com/mango": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-17T07:31:17.909324+05:30"
+  },
+  "url_fkrt.co/Khk4GK": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-17T07:31:17.909324+05:30"
   }
 }
