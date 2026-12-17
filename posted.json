@@ -843,5 +843,15 @@
     "price": 25,
     "store": "Online",
     "time": "2026-12-17T12:01:04.586903+05:30"
+  },
+  "url_fkrt.to/9xWMxRDh": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-17T12:31:17.151467+05:30"
+  },
+  "url_www.myntra.com/rare-rabbit": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-17T12:31:17.151467+05:30"
   }
 }
