@@ -723,5 +723,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-17T05:00:58.914422+05:30"
+  },
+  "url_www.myntra.com/zivame": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-17T05:31:19.982741+05:30"
+  },
+  "url_www.myntra.com/kotty-jackets": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-17T05:31:19.982741+05:30"
   }
 }
