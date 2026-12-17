@@ -1028,5 +1028,15 @@
     "price": 0,
     "store": "Myntra",
     "time": "2026-12-17T21:01:06.400366+05:30"
+  },
+  "url_fkrt.to/4Q6hYZAm": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-17T21:31:20.168861+05:30"
+  },
+  "url_www.myntra.com/jeans": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-17T21:31:20.168861+05:30"
   }
 }
