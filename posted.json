@@ -928,5 +928,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-17T15:01:02.641127+05:30"
+  },
+  "url_fkrt.to/6v191Nah": {
+    "price": 128,
+    "store": "Online",
+    "time": "2026-12-17T15:31:12.516123+05:30"
+  },
+  "url_www.myntra.com/allen-solly": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-17T15:31:12.516123+05:30"
   }
 }
