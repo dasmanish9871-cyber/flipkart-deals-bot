@@ -240,9 +240,9 @@
     "time": "2026-12-15T20:13:57.881539+05:30"
   },
   "url_trackingv3.linkredirect.in/visitretailer/2276": {
-    "price": 108,
+    "price": 25,
     "store": "Flipkart",
-    "time": "2026-12-15T21:48:27.608950+05:30"
+    "time": "2026-12-17T10:31:25.832481+05:30"
   },
   "url_www.myntra.com/united-colors-of-benetton": {
     "price": 0,
@@ -808,5 +808,10 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-17T10:01:04.721089+05:30"
+  },
+  "url_fkrt.to/K3BQwc4h": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-17T10:31:25.832481+05:30"
   }
 }
