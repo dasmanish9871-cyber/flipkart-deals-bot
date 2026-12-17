@@ -993,5 +993,15 @@
     "price": 1369,
     "store": "Online",
     "time": "2026-12-17T18:31:15.659658+05:30"
+  },
+  "url_www.myntra.com/highlander-jackets": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-17T19:01:08.887884+05:30"
+  },
+  "amz_b0b7x8v9bj": {
+    "price": 298,
+    "store": "Amazon",
+    "time": "2026-12-17T19:01:08.887884+05:30"
   }
 }
