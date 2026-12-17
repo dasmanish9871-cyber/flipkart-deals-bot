@@ -853,5 +853,30 @@
     "price": 0,
     "store": "Myntra",
     "time": "2026-12-17T12:31:17.151467+05:30"
+  },
+  "url_fkrt.to/dKY3m3rB": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-17T13:01:01.377652+05:30"
+  },
+  "url_fkrt.to/mq2ZxbDZ": {
+    "price": 699,
+    "store": "Online",
+    "time": "2026-12-17T13:01:01.377652+05:30"
+  },
+  "url_fkrt.cc/zFFJLeJ": {
+    "price": 249,
+    "store": "Online",
+    "time": "2026-12-17T13:01:01.377652+05:30"
+  },
+  "url_fkrt.cc/zNpzFW6": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-17T13:01:01.377652+05:30"
+  },
+  "amz_b0hptlm9lv": {
+    "price": 190,
+    "store": "Amazon",
+    "time": "2026-12-17T13:01:01.377652+05:30"
   }
 }
