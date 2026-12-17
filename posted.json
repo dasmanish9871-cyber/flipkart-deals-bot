@@ -958,5 +958,30 @@
     "price": 1000,
     "store": "Amazon",
     "time": "2026-12-17T17:31:17.670339+05:30"
+  },
+  "url_fkrt.to/1sXG24mq": {
+    "price": 149,
+    "store": "Online",
+    "time": "2026-12-17T18:01:04.662755+05:30"
+  },
+  "amz_b00kgzz824": {
+    "price": 649,
+    "store": "Amazon",
+    "time": "2026-12-17T18:01:04.662755+05:30"
+  },
+  "amz_b0d3596yr4": {
+    "price": 1303,
+    "store": "Amazon",
+    "time": "2026-12-17T18:01:04.662755+05:30"
+  },
+  "url_www.myntra.com/perfume-for-men": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-17T18:01:04.662755+05:30"
+  },
+  "amz_b0f5pxxwm9": {
+    "price": 2068,
+    "store": "Amazon",
+    "time": "2026-12-17T18:01:04.662755+05:30"
   }
 }
