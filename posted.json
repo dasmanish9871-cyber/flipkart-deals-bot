@@ -1118,5 +1118,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-18T09:01:15.891139+05:30"
+  },
+  "url_www.myntra.com/sweatshirt": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T09:31:21.458147+05:30"
+  },
+  "url_fkrt.co/MEYIpq": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-18T09:31:21.458147+05:30"
   }
 }
