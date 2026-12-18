@@ -1163,5 +1163,15 @@
     "price": 279,
     "store": "Online",
     "time": "2026-12-18T11:31:32.482867+05:30"
+  },
+  "url_www.myntra.com/nautica": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T12:01:05.486937+05:30"
+  },
+  "url_www.myntra.com/kids": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T12:01:05.486937+05:30"
   }
 }
