@@ -1333,5 +1333,15 @@
     "price": 0,
     "store": "Amazon",
     "time": "2026-12-18T18:31:13.072988+05:30"
+  },
+  "url_www.myntra.com/fazza": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T19:31:26.564836+05:30"
+  },
+  "url_fkrt.to/Vshqv61z": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-18T19:31:26.564836+05:30"
   }
 }
