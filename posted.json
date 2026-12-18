@@ -1213,5 +1213,35 @@
     "price": 2199,
     "store": "Online",
     "time": "2026-12-18T13:01:04.912081+05:30"
+  },
+  "url_www.myntra.com/xenor": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T13:31:10.051483+05:30"
+  },
+  "url_www.myntra.com/fastrack-watches": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T13:31:10.051483+05:30"
+  },
+  "url_fkrt.to/VTV3tKdb": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-18T13:31:10.051483+05:30"
+  },
+  "url_www.myntra.com/Arrow": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T13:31:10.051483+05:30"
+  },
+  "url_fkrt.co/cIIIwv": {
+    "price": 2999,
+    "store": "Online",
+    "time": "2026-12-18T13:31:10.051483+05:30"
+  },
+  "url_trackingv3.linkredirect.in/visitretailer/2534": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-18T13:31:10.051483+05:30"
   }
 }
