@@ -1128,5 +1128,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-18T09:31:21.458147+05:30"
+  },
+  "url_fkrt.to/dqnTZ3Lx": {
+    "price": 849,
+    "store": "Online",
+    "time": "2026-12-18T10:01:02.681332+05:30"
+  },
+  "url_www.myntra.com/lakme": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T10:01:02.681332+05:30"
   }
 }
