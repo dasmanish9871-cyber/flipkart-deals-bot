@@ -1068,5 +1068,35 @@
     "price": 0,
     "store": "Myntra",
     "time": "2026-12-18T05:31:14.217359+05:30"
+  },
+  "url_www.myntra.com/carrera": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T06:01:05.580849+05:30"
+  },
+  "url_www.myntra.com/Aldo": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T06:01:05.580849+05:30"
+  },
+  "url_fkrt.to/9gpQWDzg": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-18T06:01:05.580849+05:30"
+  },
+  "url_www.myntra.com/titan-raga-watches": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T06:01:05.580849+05:30"
+  },
+  "amz_b0fy2f1fxh": {
+    "price": 549,
+    "store": "Amazon",
+    "time": "2026-12-18T06:01:05.580849+05:30"
+  },
+  "url_www.amazon.in/promotion/psp/A1FX47DUGWZZ1E": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-18T06:01:05.580849+05:30"
   }
 }
