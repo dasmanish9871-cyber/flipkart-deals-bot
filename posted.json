@@ -1283,5 +1283,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-18T15:30:28.408112+05:30"
+  },
+  "fk_mscg5qzwh4fkhd6c": {
+    "price": 16,
+    "store": "Flipkart",
+    "time": "2026-12-18T15:31:11.197926+05:30"
+  },
+  "url_www.flipkart.com/bags-wallets-belts/luggage-travel/travel-bags-duffels/hrx-by-hr": {
+    "price": 0,
+    "store": "Flipkart",
+    "time": "2026-12-18T15:31:11.197926+05:30"
   }
 }
