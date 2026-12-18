@@ -1303,5 +1303,35 @@
     "price": 0,
     "store": "Myntra",
     "time": "2026-12-18T17:31:23.900514+05:30"
+  },
+  "url_amzn-to.co/6UFLcu": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-18T18:31:13.072988+05:30"
+  },
+  "url_fkrt.to/6hB2DvMv": {
+    "price": 204,
+    "store": "Online",
+    "time": "2026-12-18T18:31:13.072988+05:30"
+  },
+  "amz_b0fkmf7l6z": {
+    "price": 104,
+    "store": "Amazon",
+    "time": "2026-12-18T18:31:13.072988+05:30"
+  },
+  "url_www.myntra.com/smart-and-handsome-face-wash-and-cleanser": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T18:31:13.072988+05:30"
+  },
+  "url_fkrt.to/Qcaq4d0G": {
+    "price": 139,
+    "store": "Online",
+    "time": "2026-12-18T18:31:13.072988+05:30"
+  },
+  "amz_b0dfqcc71x": {
+    "price": 0,
+    "store": "Amazon",
+    "time": "2026-12-18T18:31:13.072988+05:30"
   }
 }
