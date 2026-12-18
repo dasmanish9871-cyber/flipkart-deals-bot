@@ -1183,5 +1183,35 @@
     "price": 16,
     "store": "Online",
     "time": "2026-12-18T12:31:15.233767+05:30"
+  },
+  "url_fkrt.co/PPPAjY": {
+    "price": 16,
+    "store": "Online",
+    "time": "2026-12-18T13:01:04.912081+05:30"
+  },
+  "url_fkrt.co/PZrlXh": {
+    "price": 16,
+    "store": "Online",
+    "time": "2026-12-18T13:01:04.912081+05:30"
+  },
+  "amz_b0f2fqg8sc": {
+    "price": 1000,
+    "store": "Amazon",
+    "time": "2026-12-18T13:01:04.912081+05:30"
+  },
+  "url_www.myntra.com/Tokyo-talkies": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-18T13:01:04.912081+05:30"
+  },
+  "amz_b0c82pjh3s": {
+    "price": 420,
+    "store": "Amazon",
+    "time": "2026-12-18T13:01:04.912081+05:30"
+  },
+  "url_fkrt.to/Nzxq89h1": {
+    "price": 2199,
+    "store": "Online",
+    "time": "2026-12-18T13:01:04.912081+05:30"
   }
 }
