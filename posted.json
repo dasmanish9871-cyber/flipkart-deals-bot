@@ -1443,5 +1443,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-19T10:31:16.900498+05:30"
+  },
+  "url_fkrt.to/s89YNJXt": {
+    "price": 498,
+    "store": "Online",
+    "time": "2026-12-19T11:31:13.933867+05:30"
+  },
+  "url_www.myntra.com/being-human": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-19T11:31:13.933867+05:30"
   }
 }
