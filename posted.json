@@ -1493,5 +1493,15 @@
     "price": 38,
     "store": "Online",
     "time": "2026-12-19T13:31:17.687942+05:30"
+  },
+  "url_www.myntra.com": {
+    "price": 500,
+    "store": "Myntra",
+    "time": "2026-12-19T14:31:18.792799+05:30"
+  },
+  "url_www.myntra.com/Stem-rope-kids": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-19T14:31:18.792799+05:30"
   }
 }
