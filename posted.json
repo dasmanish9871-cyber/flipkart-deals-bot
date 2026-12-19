@@ -1533,5 +1533,35 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-19T17:31:14.669067+05:30"
+  },
+  "url_fkrt.to/a8SCXh7r": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-19T18:31:14.081036+05:30"
+  },
+  "url_www.myntra.com/under-armour": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-19T18:31:14.081036+05:30"
+  },
+  "url_fkrt.cc/znjN808": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-19T18:31:14.081036+05:30"
+  },
+  "amz_b07mvsc9l1": {
+    "price": 110,
+    "store": "Amazon",
+    "time": "2026-12-19T18:31:14.081036+05:30"
+  },
+  "amz_b0dsknkcyx": {
+    "price": 94999,
+    "store": "Amazon",
+    "time": "2026-12-19T18:31:14.081036+05:30"
+  },
+  "amz_b0d2r2mxxj": {
+    "price": 412,
+    "store": "Amazon",
+    "time": "2026-12-19T18:31:14.081036+05:30"
   }
 }
