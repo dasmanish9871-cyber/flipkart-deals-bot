@@ -1593,5 +1593,15 @@
     "price": 98,
     "store": "Online",
     "time": "2026-12-19T21:31:16.297734+05:30"
+  },
+  "url_fkrt.to/wc2Sa7mH": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-19T22:31:20.900072+05:30"
+  },
+  "amz_b0gxjtpmfs": {
+    "price": 3000,
+    "store": "Amazon",
+    "time": "2026-12-19T22:31:20.900072+05:30"
   }
 }
