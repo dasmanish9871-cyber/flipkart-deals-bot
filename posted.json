@@ -1603,5 +1603,15 @@
     "price": 3000,
     "store": "Amazon",
     "time": "2026-12-19T22:31:20.900072+05:30"
+  },
+  "url_www.myntra.com/handbags-and-bags": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-20T05:31:43.868628+05:30"
+  },
+  "url_fkrt.to/VAm8CpZ2": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-20T05:31:43.868628+05:30"
   }
 }
