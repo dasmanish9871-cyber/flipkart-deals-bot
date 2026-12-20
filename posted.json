@@ -1733,5 +1733,15 @@
     "price": 0,
     "store": "Myntra",
     "time": "2026-12-20T16:31:17.889823+05:30"
+  },
+  "url_www.amazon.in/clp/B0CZLLLPK1": {
+    "price": 43,
+    "store": "Online",
+    "time": "2026-12-20T17:31:21.400654+05:30"
+  },
+  "url_fkrt.cc/zv0R6OJ": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-20T17:31:21.400654+05:30"
   }
 }
