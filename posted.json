@@ -1673,5 +1673,35 @@
     "price": 0,
     "store": "Myntra",
     "time": "2026-12-20T12:31:16.553103+05:30"
+  },
+  "amz_b0dhl7sk2c": {
+    "price": 760,
+    "store": "Amazon",
+    "time": "2026-12-20T13:31:20.285287+05:30"
+  },
+  "url_fkrt.to/SzmD9xap": {
+    "price": 999,
+    "store": "Online",
+    "time": "2026-12-20T13:31:20.285287+05:30"
+  },
+  "fk_mashqmhdr4vgszfn": {
+    "price": 849,
+    "store": "Flipkart",
+    "time": "2026-12-20T13:31:20.285287+05:30"
+  },
+  "url_amzn.to/4jQI4qP": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-20T13:31:20.285287+05:30"
+  },
+  "amz_b0hm3bng7d": {
+    "price": 0,
+    "store": "Amazon",
+    "time": "2026-12-20T13:31:20.285287+05:30"
+  },
+  "amz_b0hw6r72mx": {
+    "price": 499,
+    "store": "Amazon",
+    "time": "2026-12-20T13:31:20.285287+05:30"
   }
 }
