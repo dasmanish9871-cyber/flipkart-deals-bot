@@ -1713,5 +1713,15 @@
     "price": 697,
     "store": "Amazon",
     "time": "2026-12-20T14:31:16.665480+05:30"
+  },
+  "url_amzn-to.co/GTDQlP": {
+    "price": 697,
+    "store": "Online",
+    "time": "2026-12-20T15:31:34.883403+05:30"
+  },
+  "amz_b0cbx9hpzc": {
+    "price": 225,
+    "store": "Online",
+    "time": "2026-12-20T15:31:34.883403+05:30"
   }
 }
