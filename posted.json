@@ -1613,5 +1613,35 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-20T05:31:43.868628+05:30"
+  },
+  "url_fkrt.co/WwXfR0": {
+    "price": 25,
+    "store": "Online",
+    "time": "2026-12-20T06:31:18.989525+05:30"
+  },
+  "url_www.myntra.com/people": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-20T06:31:18.989525+05:30"
+  },
+  "url_fkrt.co/TKHB1z": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-20T06:31:18.989525+05:30"
+  },
+  "url_www.myntra.com/32369571": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-20T06:31:18.989525+05:30"
+  },
+  "fk_jckhphpxcwdpsfmb": {
+    "price": 529,
+    "store": "Flipkart",
+    "time": "2026-12-20T06:31:18.989525+05:30"
+  },
+  "url_fkrt.cc/zT26LKr": {
+    "price": 999,
+    "store": "Online",
+    "time": "2026-12-20T06:31:18.989525+05:30"
   }
 }
