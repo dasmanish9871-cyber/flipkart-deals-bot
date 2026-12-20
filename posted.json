@@ -1723,5 +1723,15 @@
     "price": 225,
     "store": "Online",
     "time": "2026-12-20T15:31:34.883403+05:30"
+  },
+  "amz_b0czlllpk1": {
+    "price": 43,
+    "store": "Amazon",
+    "time": "2026-12-20T16:31:17.889823+05:30"
+  },
+  "url_www.myntra.com/Powerlook": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-20T16:31:17.889823+05:30"
   }
 }
