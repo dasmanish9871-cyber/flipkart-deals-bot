@@ -1703,5 +1703,15 @@
     "price": 499,
     "store": "Amazon",
     "time": "2026-12-20T13:31:20.285287+05:30"
+  },
+  "url_www.myntra.com/Spykar": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-20T14:31:16.665480+05:30"
+  },
+  "amz_b0ftz1dcp6": {
+    "price": 697,
+    "store": "Amazon",
+    "time": "2026-12-20T14:31:16.665480+05:30"
   }
 }
