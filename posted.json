@@ -1783,5 +1783,15 @@
     "price": 45,
     "store": "Online",
     "time": "2026-12-20T22:31:21.894593+05:30"
+  },
+  "url_www.myntra.com/invictus-shirts": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-21T05:31:20.232558+05:30"
+  },
+  "url_www.myntra.com/footballjerseytd": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-21T05:31:20.232558+05:30"
   }
 }
