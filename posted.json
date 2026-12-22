@@ -635,9 +635,9 @@
     "time": "2026-12-16T18:01:03.383454+05:30"
   },
   "url_trackingv3.linkredirect.in/visitretailer/3192": {
-    "price": 674,
+    "price": 49,
     "store": "Online",
-    "time": "2026-12-16T18:01:03.383454+05:30"
+    "time": "2026-12-22T06:31:21.795668+05:30"
   },
   "url_www.myntra.com/puffer-jackets": {
     "price": 0,
@@ -1993,5 +1993,30 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-22T05:31:35.778951+05:30"
+  },
+  "url_fkrt.co/0pHGj7": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-22T06:31:21.795668+05:30"
+  },
+  "url_trackingv3.linkredirect.in/visitretailer/1100": {
+    "price": 25,
+    "store": "Amazon",
+    "time": "2026-12-22T06:31:21.795668+05:30"
+  },
+  "url_fkrt.to/v68ZKH3B": {
+    "price": 100,
+    "store": "Online",
+    "time": "2026-12-22T06:31:21.795668+05:30"
+  },
+  "amz_b0hd6j1x1q": {
+    "price": 0,
+    "store": "Amazon",
+    "time": "2026-12-22T06:31:21.795668+05:30"
+  },
+  "amz_b0d96jnkfn": {
+    "price": 1199,
+    "store": "Amazon",
+    "time": "2026-12-22T06:31:21.795668+05:30"
   }
 }
