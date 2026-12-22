@@ -2043,5 +2043,15 @@
     "price": 998,
     "store": "Online",
     "time": "2026-12-22T09:31:34.176377+05:30"
+  },
+  "url_www.amazon.in/ap/signin": {
+    "price": 12,
+    "store": "Amazon",
+    "time": "2026-12-22T10:31:20.088225+05:30"
+  },
+  "url_fkrt.to/0xS9jZGg": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-22T10:31:20.088225+05:30"
   }
 }
