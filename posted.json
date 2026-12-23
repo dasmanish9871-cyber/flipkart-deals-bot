@@ -205,9 +205,9 @@
     "time": "2026-12-15T20:03:20.496800+05:30"
   },
   "url_trackingv3.linkredirect.in/visitretailer/2054": {
-    "price": 103,
+    "price": 17,
     "store": "Online",
-    "time": "2026-12-15T20:03:20.496800+05:30"
+    "time": "2026-12-23T06:31:22.748727+05:30"
   },
   "amz_b06xk8ry1q": {
     "price": 205,
@@ -2213,5 +2213,30 @@
     "price": 1049,
     "store": "Online",
     "time": "2026-12-23T05:31:22.468483+05:30"
+  },
+  "url_fkrt.cc/zNTeWpc": {
+    "price": 799,
+    "store": "Online",
+    "time": "2026-12-23T06:31:22.748727+05:30"
+  },
+  "url_fkrt.cc/zZwoXcZ": {
+    "price": 799,
+    "store": "Online",
+    "time": "2026-12-23T06:31:22.748727+05:30"
+  },
+  "url_fkrt.cc/zTjcB2Z": {
+    "price": 899,
+    "store": "Online",
+    "time": "2026-12-23T06:31:22.748727+05:30"
+  },
+  "url_fkrt.to/3ckQBHgv": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-23T06:31:22.748727+05:30"
+  },
+  "url_fkrt.co/pM0ryr": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-23T06:31:22.748727+05:30"
   }
 }
