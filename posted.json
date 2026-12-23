@@ -2318,5 +2318,10 @@
     "price": 721,
     "store": "Online",
     "time": "2026-12-23T14:31:19.236838+05:30"
+  },
+  "url_www.myntra.com/aldo": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-23T15:31:18.936553+05:30"
   }
 }
