@@ -2408,5 +2408,15 @@
     "price": 75,
     "store": "Amazon",
     "time": "2026-12-23T22:31:27.201200+05:30"
+  },
+  "url_www.myntra.com/cahoot": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-24T05:31:23.547686+05:30"
+  },
+  "url_www.myntra.com/the-indian-garage": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-24T05:31:23.547686+05:30"
   }
 }
