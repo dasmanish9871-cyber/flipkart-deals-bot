@@ -2458,5 +2458,15 @@
     "price": 959,
     "store": "Amazon",
     "time": "2026-12-24T10:31:20.353061+05:30"
+  },
+  "url_fkrt.to/N8sH3SH9": {
+    "price": 1000,
+    "store": "Online",
+    "time": "2026-12-24T11:31:23.667655+05:30"
+  },
+  "url_www.myntra.com/woostro-men-hooded-sweatshirt": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-24T11:31:23.667655+05:30"
   }
 }
