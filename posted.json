@@ -2653,5 +2653,15 @@
     "price": 252,
     "store": "Amazon",
     "time": "2026-12-25T06:31:15.839972+05:30"
+  },
+  "url_www.myntra.com/handbags": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-25T09:31:13.445866+05:30"
+  },
+  "url_fkrt.to/1vsPabJ8": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-25T09:31:13.445866+05:30"
   }
 }
