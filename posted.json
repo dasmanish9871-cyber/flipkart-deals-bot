@@ -2728,5 +2728,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-25T14:31:16.752525+05:30"
+  },
+  "amz_b0c73yckfn": {
+    "price": 50,
+    "store": "Amazon",
+    "time": "2026-12-25T15:31:16.664243+05:30"
+  },
+  "url_www.myntra.com/ONLY": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-25T15:31:16.664243+05:30"
   }
 }
