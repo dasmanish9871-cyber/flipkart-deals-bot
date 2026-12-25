@@ -2758,5 +2758,25 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-25T17:31:17.612465+05:30"
+  },
+  "url_fkrt.to/DcYBBAL1": {
+    "price": 2332,
+    "store": "Online",
+    "time": "2026-12-25T18:31:20.719433+05:30"
+  },
+  "url_www.myntra.com/Aeropostale": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-25T18:31:20.719433+05:30"
+  },
+  "url_www.myntra.com/thermal-set": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-25T18:31:20.719433+05:30"
+  },
+  "amz_b0gwm2ssy3": {
+    "price": 227,
+    "store": "Amazon",
+    "time": "2026-12-25T18:31:20.719433+05:30"
   }
 }
