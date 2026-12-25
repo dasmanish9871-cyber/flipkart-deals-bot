@@ -2693,5 +2693,30 @@
     "price": 160,
     "store": "Flipkart",
     "time": "2026-12-25T12:31:14.521954+05:30"
+  },
+  "url_www.myntra.com/duke-shoes": {
+    "price": 419,
+    "store": "Myntra",
+    "time": "2026-12-25T13:31:19.259548+05:30"
+  },
+  "url_fkrt.to/Lzbhgr8W": {
+    "price": 160,
+    "store": "Online",
+    "time": "2026-12-25T13:31:19.259548+05:30"
+  },
+  "url_www.myntra.com/women-jeans": {
+    "price": 699,
+    "store": "Myntra",
+    "time": "2026-12-25T13:31:19.259548+05:30"
+  },
+  "url_fkrt.to/2cwRdXJZ": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-25T13:31:19.259548+05:30"
+  },
+  "url_fkrt.to/BwLXdT7n": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-25T13:31:19.259548+05:30"
   }
 }
