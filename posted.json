@@ -2683,5 +2683,15 @@
     "price": 0,
     "store": "Myntra",
     "time": "2026-12-25T11:31:35.917768+05:30"
+  },
+  "url_fkrt.co/rSTOZu": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-25T12:31:14.521954+05:30"
+  },
+  "url_www.flipkart.com/womens-tops/tokyo-talkies~brand/pr": {
+    "price": 160,
+    "store": "Flipkart",
+    "time": "2026-12-25T12:31:14.521954+05:30"
   }
 }
