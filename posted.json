@@ -2888,5 +2888,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-26T10:31:16.334973+05:30"
+  },
+  "url_www.myntra.com/skechers": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-26T11:31:18.202400+05:30"
+  },
+  "url_www.myntra.com/accessories": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-26T11:31:18.202400+05:30"
   }
 }
