@@ -3023,5 +3023,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-26T20:31:37.202298+05:30"
+  },
+  "url_www.myntra.com/onesis-casual-shoes": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-26T21:31:23.509242+05:30"
+  },
+  "url_www.flipkart.com/search": {
+    "price": 0,
+    "store": "Flipkart",
+    "time": "2026-12-26T21:31:23.509242+05:30"
   }
 }
