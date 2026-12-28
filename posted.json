@@ -3218,5 +3218,30 @@
     "price": 0,
     "store": "Amazon",
     "time": "2026-12-27T22:31:24.057258+05:30"
+  },
+  "amz_b0hvppc79c": {
+    "price": 0,
+    "store": "Amazon",
+    "time": "2026-12-28T06:31:20.856324+05:30"
+  },
+  "url_www.amazon.in/stores/page/5A43522D-413A-4C7B-842E-C71CE92B0BDF": {
+    "price": 0,
+    "store": "Amazon",
+    "time": "2026-12-28T06:31:20.856324+05:30"
+  },
+  "url_www.myntra.com/women-sweaters-sweatshirts": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-28T06:31:20.856324+05:30"
+  },
+  "amz_b0gcdqyr4p": {
+    "price": 187,
+    "store": "Amazon",
+    "time": "2026-12-28T06:31:20.856324+05:30"
+  },
+  "amz_b0hl8g6j5q": {
+    "price": 0,
+    "store": "Amazon",
+    "time": "2026-12-28T06:31:20.856324+05:30"
   }
 }
