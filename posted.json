@@ -3303,5 +3303,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-28T13:31:15.676951+05:30"
+  },
+  "url_www.myntra.com/Banana-club": {
+    "price": 549,
+    "store": "Myntra",
+    "time": "2026-12-28T14:31:23.828758+05:30"
+  },
+  "url_www.myntra.com/Paragon": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-28T14:31:23.828758+05:30"
   }
 }
