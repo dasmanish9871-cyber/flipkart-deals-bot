@@ -3263,5 +3263,15 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-28T11:31:20.471119+05:30"
+  },
+  "amz_b0g4sfqgvf": {
+    "price": 1000,
+    "store": "Amazon",
+    "time": "2026-12-28T12:31:18.382897+05:30"
+  },
+  "url_www.dealsmagnet.com/offers/myntra": {
+    "price": 124,
+    "store": "Online",
+    "time": "2026-12-28T12:31:18.382897+05:30"
   }
 }
