@@ -3343,5 +3343,30 @@
     "price": 0,
     "store": "Myntra",
     "time": "2026-12-28T17:31:23.160524+05:30"
+  },
+  "url_www.myntra.com/smart-and-handsome": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-28T18:31:22.858698+05:30"
+  },
+  "url_www.myntra.com/biba": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-28T18:31:22.858698+05:30"
+  },
+  "url_fkrt.to/J79cQKX4": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-28T18:31:22.858698+05:30"
+  },
+  "url_fkrt.cc/zjLfxGN": {
+    "price": 1399,
+    "store": "Online",
+    "time": "2026-12-28T18:31:22.858698+05:30"
+  },
+  "url_fkrt.co/fTgTu9": {
+    "price": 1399,
+    "store": "Online",
+    "time": "2026-12-28T18:31:22.858698+05:30"
   }
 }
