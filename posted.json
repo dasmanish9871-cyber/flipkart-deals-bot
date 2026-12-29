@@ -3468,5 +3468,15 @@
     "price": 89,
     "store": "Amazon",
     "time": "2026-12-29T10:31:16.769223+05:30"
+  },
+  "url_fkrt.to/jvyTZ5VD": {
+    "price": 128,
+    "store": "Online",
+    "time": "2026-12-29T11:31:14.856199+05:30"
+  },
+  "url_www.myntra.com/snitch": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-29T11:31:14.856199+05:30"
   }
 }
