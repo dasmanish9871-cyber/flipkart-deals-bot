@@ -3538,5 +3538,35 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-29T17:31:22.100607+05:30"
+  },
+  "url_www.myntra.com/red-tape": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-29T18:31:18.566249+05:30"
+  },
+  "url_fkrt.to/bc9hCDhp": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-29T18:31:18.566249+05:30"
+  },
+  "url_fkrt.cc/zFx4RbY": {
+    "price": 3600,
+    "store": "Online",
+    "time": "2026-12-29T18:31:18.566249+05:30"
+  },
+  "amz_b0hy2vkn7w": {
+    "price": 370,
+    "store": "Amazon",
+    "time": "2026-12-29T18:31:18.566249+05:30"
+  },
+  "url_fkrt.to/Vtxf9PHx": {
+    "price": 3600,
+    "store": "Online",
+    "time": "2026-12-29T18:31:18.566249+05:30"
+  },
+  "amz_b0gv1ff2dk": {
+    "price": 127,
+    "store": "Amazon",
+    "time": "2026-12-29T18:31:18.566249+05:30"
   }
 }
