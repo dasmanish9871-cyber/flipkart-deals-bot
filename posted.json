@@ -3708,5 +3708,15 @@
     "price": 278,
     "store": "Online",
     "time": "2026-12-30T14:31:18.180915+05:30"
+  },
+  "amz_b0fkbqc3px": {
+    "price": 8000,
+    "store": "Amazon",
+    "time": "2026-12-30T15:31:24.061354+05:30"
+  },
+  "url_fkrt.co/N1i6TW": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-30T15:31:24.061354+05:30"
   }
 }
