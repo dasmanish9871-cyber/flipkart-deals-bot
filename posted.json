@@ -3668,5 +3668,35 @@
     "price": 1599,
     "store": "Online",
     "time": "2026-12-30T12:31:25.715270+05:30"
+  },
+  "url_fkrt.to/t0f2mkNY": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-30T13:31:22.757270+05:30"
+  },
+  "url_fkrt.co/eaKbVL": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-30T13:31:22.757270+05:30"
+  },
+  "amz_b0h1j4m7fq": {
+    "price": 199,
+    "store": "Amazon",
+    "time": "2026-12-30T13:31:22.757270+05:30"
+  },
+  "url_www.myntra.com/men-pepe-jeans-jeans": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-30T13:31:22.757270+05:30"
+  },
+  "url_www.myntra.com/Home-centre": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-30T13:31:22.757270+05:30"
+  },
+  "amz_b08jr4y73v": {
+    "price": 252,
+    "store": "Amazon",
+    "time": "2026-12-30T13:31:22.757270+05:30"
   }
 }
