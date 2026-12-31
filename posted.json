@@ -3848,5 +3848,15 @@
     "price": 2899,
     "store": "Online",
     "time": "2026-12-31T11:31:17.322868+05:30"
+  },
+  "url_www.myntra.com/sangria-kurta-sets": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-31T12:31:20.265731+05:30"
+  },
+  "url_www.myntra.com/women-jewellery": {
+    "price": 96,
+    "store": "Myntra",
+    "time": "2026-12-31T12:31:20.265731+05:30"
   }
 }
