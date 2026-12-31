@@ -3943,5 +3943,15 @@
     "price": 627,
     "store": "Online",
     "time": "2026-12-31T20:31:16.833779+05:30"
+  },
+  "amz_b0hm3c2kh9": {
+    "price": 500,
+    "store": "Amazon",
+    "time": "2026-12-31T21:31:20.847363+05:30"
+  },
+  "url_fkrt.co/AlGOTa": {
+    "price": 0,
+    "store": "Online",
+    "time": "2026-12-31T21:31:20.847363+05:30"
   }
 }
