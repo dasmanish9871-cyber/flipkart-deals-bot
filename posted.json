@@ -3908,5 +3908,25 @@
     "price": 0,
     "store": "Online",
     "time": "2026-12-31T17:31:23.369081+05:30"
+  },
+  "amz_b0gyd83b13": {
+    "price": 1675,
+    "store": "Amazon",
+    "time": "2026-12-31T18:31:21.903111+05:30"
+  },
+  "url_fkrt.to/85ASqs3W": {
+    "price": 257,
+    "store": "Online",
+    "time": "2026-12-31T18:31:21.903111+05:30"
+  },
+  "amz_b0010kq19i": {
+    "price": 145,
+    "store": "Amazon",
+    "time": "2026-12-31T18:31:21.903111+05:30"
+  },
+  "url_www.myntra.com/gas": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2026-12-31T18:31:21.903111+05:30"
   }
 }
