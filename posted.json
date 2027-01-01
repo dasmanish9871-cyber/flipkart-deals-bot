@@ -3973,5 +3973,25 @@
     "price": 983,
     "store": "Online",
     "time": "2027-01-01T05:31:22.646086+05:30"
+  },
+  "url_amzn-to.co/i1pmDJ": {
+    "price": 0,
+    "store": "Online",
+    "time": "2027-01-01T06:31:13.386198+05:30"
+  },
+  "amz_b00cbrj1sm": {
+    "price": 125,
+    "store": "Amazon",
+    "time": "2027-01-01T06:31:13.386198+05:30"
+  },
+  "url_www.myntra.com/bershka": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2027-01-01T06:31:13.386198+05:30"
+  },
+  "url_amzn-to.co/WWkSZZ": {
+    "price": 0,
+    "store": "Online",
+    "time": "2027-01-01T06:31:13.386198+05:30"
   }
 }
