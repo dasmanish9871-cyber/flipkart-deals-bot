@@ -4143,5 +4143,15 @@
     "price": 356,
     "store": "Amazon",
     "time": "2027-01-01T18:31:11.587669+05:30"
+  },
+  "url_www.myntra.com/Picktoes": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2027-01-01T19:31:16.006413+05:30"
+  },
+  "url_fkrt.to/vHb71ATX": {
+    "price": 0,
+    "store": "Online",
+    "time": "2027-01-01T19:31:16.006413+05:30"
   }
 }
