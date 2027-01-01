@@ -4008,5 +4008,15 @@
     "price": 0,
     "store": "Myntra",
     "time": "2027-01-01T08:31:19.073822+05:30"
+  },
+  "url_www.myntra.com/slyck-x-fwd-trousers": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2027-01-01T09:31:10.687214+05:30"
+  },
+  "url_amzn-to.co/gmS4zN": {
+    "price": 0,
+    "store": "Online",
+    "time": "2027-01-01T09:31:10.687214+05:30"
   }
 }
