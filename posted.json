@@ -4038,5 +4038,15 @@
     "price": 7000,
     "store": "Amazon",
     "time": "2027-01-01T11:31:12.281458+05:30"
+  },
+  "url_www.myntra.com/here-and-now-ethnic-dresses": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2027-01-01T12:31:15.960396+05:30"
+  },
+  "url_fkrt.to/bK3tqY2V": {
+    "price": 0,
+    "store": "Online",
+    "time": "2027-01-01T12:31:15.960396+05:30"
   }
 }
