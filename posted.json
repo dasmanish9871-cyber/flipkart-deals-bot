@@ -4363,5 +4363,15 @@
     "price": 0,
     "store": "Amazon",
     "time": "2027-01-02T18:31:13.398899+05:30"
+  },
+  "amz_b0ffmq77zx": {
+    "price": 250,
+    "store": "Amazon",
+    "time": "2027-01-02T19:31:10.067454+05:30"
+  },
+  "url_www.myntra.com/mokosh-kurta-sets": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2027-01-02T19:31:10.067454+05:30"
   }
 }
