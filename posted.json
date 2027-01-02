@@ -4313,5 +4313,15 @@
     "price": 3400,
     "store": "Online",
     "time": "2027-01-02T15:31:12.187402+05:30"
+  },
+  "url_fkrt.to/FX1CNfp3": {
+    "price": 925,
+    "store": "Online",
+    "time": "2027-01-02T16:31:15.298577+05:30"
+  },
+  "url_www.myntra.com/invictus-formal-shoes": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2027-01-02T16:31:15.298577+05:30"
   }
 }
