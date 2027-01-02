@@ -4323,5 +4323,15 @@
     "price": 0,
     "store": "Myntra",
     "time": "2027-01-02T16:31:15.298577+05:30"
+  },
+  "url_www.myntra.com/moda-rapido": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2027-01-02T17:31:14.091130+05:30"
+  },
+  "url_fkrt.to/CP2sMpZY": {
+    "price": 0,
+    "store": "Online",
+    "time": "2027-01-02T17:31:14.091130+05:30"
   }
 }
