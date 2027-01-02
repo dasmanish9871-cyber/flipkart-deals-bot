@@ -4243,5 +4243,15 @@
     "price": 0,
     "store": "Myntra",
     "time": "2027-01-02T10:31:15.748259+05:30"
+  },
+  "amz_b0gxjwfr48": {
+    "price": 1500,
+    "store": "Amazon",
+    "time": "2027-01-02T11:31:14.141147+05:30"
+  },
+  "url_www.myntra.com/picktoes": {
+    "price": 0,
+    "store": "Myntra",
+    "time": "2027-01-02T11:31:14.141147+05:30"
   }
 }
